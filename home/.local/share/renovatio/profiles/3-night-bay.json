@@ -1,0 +1,273 @@
+{
+  "renovatio": 1,
+  "name": "Night bay",
+  "wallpaper": "~/.local/share/wallpapers/tropical-bay-night.jpeg",
+  "palette": "adaptive",
+  "settings": {
+    "barStyle": "spread",
+    "islandAttached": false,
+    "barLeft": [
+      "workspaces",
+      "split",
+      "media",
+      "timer"
+    ],
+    "barRight": [
+      "weather",
+      "calendar",
+      "split",
+      "notifications",
+      "network",
+      "bluetooth",
+      "volume",
+      "battery"
+    ],
+    "chipShape": "ring",
+    "chipFigure": "hover",
+    "desktopTheme": "modern",
+    "desktopOpacity": 75,
+    "desktopWidgets": [
+      {
+        "id": "clock",
+        "family": "8x2",
+        "col": 0,
+        "row": 0,
+        "key": "clock-0-0"
+      },
+      {
+        "id": "weather",
+        "family": "4x2",
+        "col": 8,
+        "row": 0,
+        "key": "weather-8-0"
+      },
+      {
+        "id": "calendar",
+        "family": "4x4",
+        "col": 13,
+        "row": 0,
+        "key": "calendar-13-0"
+      },
+      {
+        "id": "battery",
+        "family": "2x2",
+        "col": 13,
+        "row": 4,
+        "key": "battery-13-4"
+      },
+      {
+        "id": "media",
+        "family": "4x2",
+        "col": 0,
+        "row": 2,
+        "key": "media-0-2"
+      },
+      {
+        "id": "stats",
+        "family": "4x2",
+        "col": 4,
+        "row": 2,
+        "key": "stats-4-2"
+      },
+      {
+        "id": "tasks",
+        "family": "4x2",
+        "col": 8,
+        "row": 2,
+        "key": "tasks-8-2"
+      },
+      {
+        "id": "volume",
+        "family": "2x2",
+        "col": 15,
+        "row": 4,
+        "key": "volume-15-4"
+      }
+    ],
+    "centreBlocks": [
+      {
+        "id": "renovatio",
+        "col": 0,
+        "row": 0,
+        "size": "2x4",
+        "key": "renovatio-0-0"
+      },
+      {
+        "id": "toggles",
+        "col": 0,
+        "row": 4,
+        "size": "2x2",
+        "key": "toggles-0-4"
+      },
+      {
+        "id": "volume",
+        "col": 0,
+        "row": 6,
+        "size": "2x1",
+        "key": "volume-0-6"
+      },
+      {
+        "id": "brightness",
+        "col": 0,
+        "row": 7,
+        "size": "2x1",
+        "key": "brightness-0-7"
+      },
+      {
+        "id": "media",
+        "col": 2,
+        "row": 0,
+        "size": "2x2",
+        "key": "media-2-0"
+      },
+      {
+        "id": "clock",
+        "col": 2,
+        "row": 2,
+        "size": "2x2",
+        "key": "clock-2-2"
+      },
+      {
+        "id": "pet",
+        "col": 2,
+        "row": 4,
+        "size": "2x2",
+        "key": "pet-2-4"
+      },
+      {
+        "id": "tasks",
+        "col": 2,
+        "row": 6,
+        "size": "2x2",
+        "key": "tasks-2-6"
+      },
+      {
+        "id": "calendar",
+        "col": 4,
+        "row": 0,
+        "size": "2x4",
+        "key": "calendar-4-0"
+      },
+      {
+        "id": "notes",
+        "col": 4,
+        "row": 4,
+        "size": "2x2",
+        "key": "notes-4-4"
+      },
+      {
+        "id": "weather",
+        "col": 4,
+        "row": 6,
+        "size": "2x2",
+        "key": "weather-4-6"
+      }
+    ],
+    "dockEdge": "bottom",
+    "dockAutohide": true,
+    "dockPinned": [
+      "kitty.desktop",
+      "org.gnome.Nautilus.desktop"
+    ],
+    "wallpaperTransition": "wave",
+    "keys": {
+      "Applications \u00b7 Open a terminal": "SUPER + Return",
+      "Applications \u00b7 Open the file manager": "SUPER + E",
+      "Applications \u00b7 Open the browser": "SUPER + B",
+      "Windows \u00b7 Close the focused window": "SUPER + Q",
+      "Windows \u00b7 Kill the focused window": "SUPER + SHIFT + Q",
+      "Windows \u00b7 Full screen": "SUPER + F",
+      "Windows \u00b7 Maximise, keeping the bar": "SUPER + SHIFT + F",
+      "Windows \u00b7 Float or tile the window": "SUPER + SHIFT + Space",
+      "Windows \u00b7 Toggle pseudo-tiling": "SUPER + P",
+      "Windows \u00b7 Flip the split direction": "SUPER + J",
+      "Windows \u00b7 Cycle the layout": "SUPER + SHIFT + L",
+      "Windows \u00b7 Focus the window left": "SUPER + left",
+      "Windows \u00b7 Focus the window right": "SUPER + right",
+      "Windows \u00b7 Focus the window up": "SUPER + up",
+      "Windows \u00b7 Focus the window down": "SUPER + down",
+      "Windows \u00b7 Next window": "ALT + Tab",
+      "Windows \u00b7 Previous window": "ALT + SHIFT + Tab",
+      "Windows \u00b7 Move the window left": "SUPER + SHIFT + left",
+      "Windows \u00b7 Move the window right": "SUPER + SHIFT + right",
+      "Windows \u00b7 Move the window up": "SUPER + SHIFT + up",
+      "Windows \u00b7 Move the window down": "SUPER + SHIFT + down",
+      "Windows \u00b7 Drag the window": "SUPER + mouse:272",
+      "Windows \u00b7 Resize the window": "SUPER + mouse:273",
+      "Workspaces \u00b7 Go to workspace 1": "SUPER + 1",
+      "Workspaces \u00b7 Move the window to workspace 1": "SUPER + ALT + 1",
+      "Workspaces \u00b7 Go to workspace 2": "SUPER + 2",
+      "Workspaces \u00b7 Move the window to workspace 2": "SUPER + ALT + 2",
+      "Workspaces \u00b7 Go to workspace 3": "SUPER + 3",
+      "Workspaces \u00b7 Move the window to workspace 3": "SUPER + ALT + 3",
+      "Workspaces \u00b7 Go to workspace 4": "SUPER + 4",
+      "Workspaces \u00b7 Move the window to workspace 4": "SUPER + ALT + 4",
+      "Workspaces \u00b7 Go to workspace 5": "SUPER + 5",
+      "Workspaces \u00b7 Move the window to workspace 5": "SUPER + ALT + 5",
+      "Workspaces \u00b7 Go to workspace 6": "SUPER + 6",
+      "Workspaces \u00b7 Move the window to workspace 6": "SUPER + ALT + 6",
+      "Workspaces \u00b7 Go to workspace 7": "SUPER + 7",
+      "Workspaces \u00b7 Move the window to workspace 7": "SUPER + ALT + 7",
+      "Workspaces \u00b7 Go to workspace 8": "SUPER + 8",
+      "Workspaces \u00b7 Move the window to workspace 8": "SUPER + ALT + 8",
+      "Workspaces \u00b7 Go to workspace 9": "SUPER + 9",
+      "Workspaces \u00b7 Move the window to workspace 9": "SUPER + ALT + 9",
+      "Workspaces \u00b7 Go to workspace 10": "SUPER + 0",
+      "Workspaces \u00b7 Move the window to workspace 10": "SUPER + ALT + 0",
+      "Workspaces \u00b7 Next workspace": "SUPER + mouse_down",
+      "Workspaces \u00b7 Previous workspace": "SUPER + mouse_up",
+      "Workspaces \u00b7 Show or hide the scratchpad": "SUPER + Z",
+      "Workspaces \u00b7 Send the window to the scratchpad or back": "SUPER + SHIFT + Z",
+      "Media \u00b7 Volume up": "XF86AudioRaiseVolume",
+      "Media \u00b7 Volume down": "XF86AudioLowerVolume",
+      "Media \u00b7 Mute output": "XF86AudioMute",
+      "Media \u00b7 Mute microphone": "XF86AudioMicMute",
+      "Media \u00b7 Brightness up": "XF86MonBrightnessUp",
+      "Media \u00b7 Brightness down": "XF86MonBrightnessDown",
+      "Media \u00b7 Mute microphone (Acer)": "XF86Launch6",
+      "Shell \u00b7 Say when Caps Lock turns on or off": "Caps_Lock",
+      "Media \u00b7 Play or pause": "XF86AudioPlay",
+      "Media \u00b7 Play or pause, from the pause key": "XF86AudioPause",
+      "Media \u00b7 Next track": "XF86AudioNext",
+      "Media \u00b7 Previous track": "XF86AudioPrev",
+      "Session \u00b7 Session menu": "SUPER + X",
+      "Session \u00b7 Session menu, from CTRL + ALT + Delete": "CTRL + ALT + Delete",
+      "Session \u00b7 Session menu, from the power button": "XF86PowerOff",
+      "Session \u00b7 Lock the screen": "SUPER + L",
+      "Session \u00b7 Exit Hyprland": "SUPER + SHIFT + E",
+      "Utilities \u00b7 Turn the screen off or back on": "SUPER + SHIFT + D",
+      "Utilities \u00b7 Restart the shell": "SUPER + CTRL + R",
+      "Shell \u00b7 Open the launcher": "SUPER + Space",
+      "Shell \u00b7 Open the launcher when Super is tapped": "SUPER_L",
+      "Shell \u00b7 Show the workspace numbers while Super is held": "SUPER_L",
+      "Shell \u00b7 Open the control centre": "SUPER + A",
+      "Shell \u00b7 Open the workspace overview": "SUPER + TAB",
+      "Shell \u00b7 Open settings": "SUPER + comma",
+      "Shell \u00b7 Open appearance": "SUPER + T",
+      "Shell \u00b7 Open the palette": "SUPER + SHIFT + T",
+      "Shell \u00b7 Open system statistics": "SUPER + U",
+      "Shell \u00b7 Open the task board": "SUPER + K",
+      "Shell \u00b7 Show every key": "SUPER + H",
+      "Shell \u00b7 Open the cheatsheet in a window": "SUPER + SHIFT + H",
+      "Shell \u00b7 Hide or show the bar": "SUPER + CTRL + B",
+      "Shell \u00b7 Hide or show the desktop widgets": "SUPER + CTRL + W",
+      "Shell \u00b7 Turn game mode on or off": "SUPER + SHIFT + G",
+      "Shell \u00b7 Open the packages": "SUPER + I",
+      "Shell \u00b7 Open the clipboard history": "SUPER + V",
+      "Shell \u00b7 Pick an emoji": "SUPER + period",
+      "Shell \u00b7 Pick a colour off the screen": "SUPER + SHIFT + C",
+      "Shell \u00b7 Open the capture surface": "SUPER + SHIFT + S",
+      "Shell \u00b7 Open the capture surface, from Print": "Print",
+      "Shell \u00b7 Start or stop recording the screen": "SUPER + SHIFT + R",
+      "Shell \u00b7 Capture a region": "",
+      "Shell \u00b7 Capture a window": "",
+      "Shell \u00b7 Capture the whole screen": "",
+      "Shell \u00b7 Capture a region and annotate it": "",
+      "Shell \u00b7 Read a region as text": "",
+      "Shell \u00b7 Arrange the desktop widgets": "",
+      "Shell \u00b7 Open the media panel": "",
+      "Shell \u00b7 Open Wi-Fi, Bluetooth and Sound": "",
+      "Shell \u00b7 Dismiss the notification": ""
+    }
+  }
+}

@@ -1,0 +1,20 @@
+#compdef renovatio
+# ╭──────────────────────────────────────────────────────────────────────────╮
+# │                                                                          │
+# │   R E N O V A T I O                                                      │
+# │   zsh completion · asks renovatio itself what comes next                 │
+# │                                                                          │
+# │   renovatio                                                              │
+# │                                                                          │
+# ╰──────────────────────────────────────────────────────────────────────────╯
+
+# The candidates come from `renovatio complete`, which reads the command's own
+# table and, for keys, palettes and machines, the running shell; so this
+# never falls behind the command.
+local -a candidates
+candidates=(${(f)"$(renovatio complete ${words[2,CURRENT-1]} 2>/dev/null)"})
+if [[ ${words[2]} == wallpaper && ${words[3]} == set ]]; then
+    _files
+elif (( ${#candidates} )); then
+    compadd -a candidates
+fi
