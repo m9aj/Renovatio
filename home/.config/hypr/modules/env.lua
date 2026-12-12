@@ -51,3 +51,9 @@ hl.env("RENOVATIO_CAPTURES",   captures)
 hl.env("HYPRSHOT_DIR",       captures)
 hl.env("RENOVATIO_RECORDINGS", recordings)
 hl.env("RENOVATIO_CAMERA",     camera)
+
+-- · expose gcr-ssh-agent to Hyprland and all apps/terminals it launches
+local runtime_dir = os.getenv("XDG_RUNTIME_DIR")
+if runtime_dir and not os.getenv("SSH_AUTH_SOCK") then
+    hl.env("SSH_AUTH_SOCK", runtime_dir .. "/gcr/ssh")
+end
