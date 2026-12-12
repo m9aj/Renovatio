@@ -158,6 +158,8 @@ Singleton {
     readonly property alias cursorSize: config.cursorSize
     readonly property alias nightLight: config.nightLight
     readonly property alias nightTemperature: config.nightTemperature
+    readonly property alias screensaverTimeout: config.screensaverTimeout
+    readonly property alias screensaverStyle: config.screensaverStyle
     readonly property alias powerTileProfile: config.powerTileProfile
     readonly property alias brightnessBelowFloor: config.brightnessBelowFloor
     readonly property alias lidPolicy: config.lidPolicy
@@ -971,6 +973,11 @@ Singleton {
         // An on-screen keyboard along the bottom edge, shown by its key or
         // `qs ipc call osk toggle`. It types through ydotool.
         property bool osk: false
+
+        // Native multi-monitor screensaver: minutes of idle before showing
+        // (0 disables) and visual style ("ascii", "clock", "wallpaper").
+        property int screensaverTimeout: 0
+        property string screensaverStyle: "ascii"
 
         // Also show running applications that aren't pinned.
         property bool dockRunning: true

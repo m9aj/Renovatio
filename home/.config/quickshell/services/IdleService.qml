@@ -23,9 +23,28 @@ Singleton {
     id: root
 
     // Minutes; `IdleMonitor` takes seconds.
+    readonly property int screensaverAfter: SettingsService.screensaverTimeout
     readonly property int lockAfter: SettingsService.idleLock
     readonly property int screenAfter: SettingsService.idleScreen
     readonly property int suspendAfter: SettingsService.idleSuspend
+
+    property bool screensaverActive: false
+
+    function startScreensaver(): void {
+        if (!LockService.locked)
+            root.screensaverActive = true
+    }
+
+    function stopScreensaver(): void {
+        root.screensaverActive = false
+    }
+
+    function toggleScreensaver(): void {
+        if (root.screensaverActive)
+            root.stopScreensaver()
+        else
+            root.startScreensaver()
+    }
 
     // Keeps the screen on: while set, none of the three acts. Not stored, so
     // a new session starts as the settings say.
@@ -50,6 +69,21 @@ Singleton {
     // (after SettingsService loads settings.json) and recreate it if the timeout
     // changes. This avoids the Quickshell bug where mutating `IdleMonitor.timeout`
     // from 0 -> N after construction disconnects `onIsIdleChanged`.
+    Component {
+        id: screensaverComp
+        IdleMonitor {
+            timeout: root.screensaverAfter * 60
+            respectInhibitors: true
+
+            onIsIdleChanged: {
+                if (isIdle)
+                    root.startScreensaver()
+                else
+                    root.stopScreensaver()
+            }
+        }
+    }
+
     Component {
         id: lockComp
         IdleMonitor {
@@ -88,6 +122,11 @@ Singleton {
         }
     }
 
+    readonly property Loader screensaverLoader: Loader {
+        active: !root.keepAwake && root.screensaverAfter > 0
+        sourceComponent: screensaverComp
+    }
+
     readonly property Loader lockLoader: Loader {
         active: !root.keepAwake && root.lockAfter > 0
         sourceComponent: lockComp
@@ -104,6 +143,21 @@ Singleton {
     }
 
     readonly property var screenWatch: screenLoader.item ?? ({ enabled: false, isIdle: false })
+
+    onScreensaverAfterChanged: {
+        if (screensaverLoader.active) {
+            screensaverLoader.active = false
+            screensaverLoader.active = Qt.binding(() => !root.keepAwake && root.screensaverAfter > 0)
+        }
+    }
+
+    readonly property Connections lockWatch: Connections {
+        target: LockService
+        function onLockedChanged(): void {
+            if (LockService.locked)
+                root.stopScreensaver()
+        }
+    }
 
     onLockAfterChanged: {
         if (lockLoader.active) {

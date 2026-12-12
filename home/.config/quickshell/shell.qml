@@ -215,6 +215,15 @@ ShellRoot {
 
     Osk {}
 
+    Variants {
+        model: IdleService.screensaverActive ? Quickshell.screens : []
+
+        Screensaver {
+            required property var modelData
+            screen: modelData
+        }
+    }
+
     // A normal window rather than an island panel, so the island stays
     // visible while its settings change.
     SettingsWindow {

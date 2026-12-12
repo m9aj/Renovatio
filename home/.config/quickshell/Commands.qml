@@ -504,6 +504,25 @@ Scope {
     }
 
     IpcHandler {
+        target: "screensaver"
+
+        function start(): string {
+            IdleService.startScreensaver()
+            return root.ok({ active: IdleService.screensaverActive })
+        }
+
+        function stop(): string {
+            IdleService.stopScreensaver()
+            return root.ok({ active: IdleService.screensaverActive })
+        }
+
+        function toggle(): string {
+            IdleService.toggleScreensaver()
+            return root.ok({ active: IdleService.screensaverActive })
+        }
+    }
+
+    IpcHandler {
         target: "shell"
 
         function reload(): void {

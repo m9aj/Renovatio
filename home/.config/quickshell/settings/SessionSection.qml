@@ -531,52 +531,104 @@ SettingsSection {
 
     // ── WHEN YOU LEAVE ──────────────────────────────────────────────────────
 
-    SettingGroup {
+    ColumnLayout {
+        Layout.fillWidth: true
         visible: root.tab === "idle"
-        title: Tr.t("Idle & power")
-        note: Tr.t("All timeouts are disabled by default.")
-        hint: Tr.t("Media playback and apps that inhibit idle prevent all three timers. Set 'Turn off screen after' to a longer delay than 'Lock after' so the lock screen can capture the desktop before the display sleeps.")
+        spacing: root.spacing
 
-        SettingSlider {
-            label: Tr.t("Lock after")
-            value: SettingsService.idleLock
-            from: 0
-            to: 60
-            unit: " min"
-            reading: SettingsService.idleLock === 0
-                ? Tr.t("Never") : `${SettingsService.idleLock} min`
-            onMoved: value => SettingsService.set("idleLock", Math.round(value))
-        }
+        SettingGroup {
+            title: Tr.t("Idle & power")
+            note: Tr.t("All timeouts are disabled by default.")
+            hint: Tr.t("Media playback and apps that inhibit idle prevent all three timers. Set 'Turn off screen after' to a longer delay than 'Lock after' so the lock screen can capture the desktop before the display sleeps.")
 
-        // Warns when the screen would turn off before the lock: the lock
-        // captures the desktop as it goes up and cannot capture a screen that
-        // is already off.
-        SettingSlider {
-            label: Tr.t("Turn off screen after")
-            value: SettingsService.idleScreen
-            from: 0
-            to: 60
-            unit: " min"
-            reading: {
-                if (SettingsService.idleScreen === 0)
-                    return Tr.t("Never")
-                if (SettingsService.idleLock === 0
-                        || SettingsService.idleScreen >= SettingsService.idleLock)
-                    return `${SettingsService.idleScreen} min`
-                return `${SettingsService.idleScreen} min · ${Tr.t("before lock")}`
+            SettingSlider {
+                label: Tr.t("Lock after")
+                value: SettingsService.idleLock
+                from: 0
+                to: 60
+                unit: " min"
+                reading: SettingsService.idleLock === 0
+                    ? Tr.t("Never") : `${SettingsService.idleLock} min`
+                onMoved: value => SettingsService.set("idleLock", Math.round(value))
             }
-            onMoved: value => SettingsService.set("idleScreen", Math.round(value))
+
+            // Warns when the screen would turn off before the lock: the lock
+            // captures the desktop as it goes up and cannot capture a screen that
+            // is already off.
+            SettingSlider {
+                label: Tr.t("Turn off screen after")
+                value: SettingsService.idleScreen
+                from: 0
+                to: 60
+                unit: " min"
+                reading: {
+                    if (SettingsService.idleScreen === 0)
+                        return Tr.t("Never")
+                    if (SettingsService.idleLock === 0
+                            || SettingsService.idleScreen >= SettingsService.idleLock)
+                        return `${SettingsService.idleScreen} min`
+                    return `${SettingsService.idleScreen} min · ${Tr.t("before lock")}`
+                }
+                onMoved: value => SettingsService.set("idleScreen", Math.round(value))
+            }
+
+            SettingSlider {
+                label: Tr.t("Suspend after")
+                value: SettingsService.idleSuspend
+                from: 0
+                to: 60
+                unit: " min"
+                reading: SettingsService.idleSuspend === 0
+                    ? Tr.t("Never") : `${SettingsService.idleSuspend} min`
+                onMoved: value => SettingsService.set("idleSuspend", Math.round(value))
+            }
         }
 
-        SettingSlider {
-            label: Tr.t("Suspend after")
-            value: SettingsService.idleSuspend
-            from: 0
-            to: 60
-            unit: " min"
-            reading: SettingsService.idleSuspend === 0
-                ? Tr.t("Never") : `${SettingsService.idleSuspend} min`
-            onMoved: value => SettingsService.set("idleSuspend", Math.round(value))
+        SettingGroup {
+            title: Tr.t("Screensaver")
+            note: Tr.t("Fullscreen overlay shown across all displays when idle.")
+            hint: Tr.t("Dismisses on any key press or pointer movement, and pauses automatically during media playback or when Caffeine is active.")
+
+            SettingSlider {
+                label: Tr.t("Start after")
+                value: SettingsService.screensaverTimeout
+                from: 0
+                to: 30
+                unit: " min"
+                reading: SettingsService.screensaverTimeout === 0
+                    ? Tr.t("Never") : `${SettingsService.screensaverTimeout} min`
+                onMoved: value => SettingsService.set("screensaverTimeout", Math.round(value))
+            }
+
+            SettingRow {
+                label: Tr.t("Style")
+                reading: SettingsService.screensaverStyle === "ascii"
+                    ? Tr.t("Animated RENOVATIO ASCII wordmark")
+                    : SettingsService.screensaverStyle === "clock"
+                        ? Tr.t("Minimal drifting clock")
+                        : Tr.t("Current wallpaper with clock")
+
+                SegmentedControl {
+                    options: [
+                        { id: "ascii",     label: Tr.t("ASCII") },
+                        { id: "clock",     label: Tr.t("Clock") },
+                        { id: "wallpaper", label: Tr.t("Wallpaper") }
+                    ]
+                    current: SettingsService.screensaverStyle
+                    onSelected: id => SettingsService.set("screensaverStyle", id)
+                }
+            }
+
+            SettingRow {
+                label: Tr.t("Preview")
+                reading: Tr.t("Test the screensaver immediately")
+
+                PillButton {
+                    text: Tr.t("Preview")
+                    icon: "󰐊"
+                    onClicked: IdleService.startScreensaver()
+                }
+            }
         }
     }
 }

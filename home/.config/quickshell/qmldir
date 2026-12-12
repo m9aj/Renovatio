@@ -180,6 +180,7 @@ ShortcutRow           1.0 settings/ShortcutRow.qml
 MediaCard        1.0 bar/island/controls/MediaCard.qml
 CalendarCard     1.0 bar/island/controls/CalendarCard.qml
 LockScreen       1.0 lock/LockScreen.qml
+Screensaver      1.0 Screensaver.qml
 LockSurface      1.0 lock/LockSurface.qml
 SessionPanel     1.0 bar/island/SessionPanel.qml
 BoardPanel       1.0 bar/island/BoardPanel.qml

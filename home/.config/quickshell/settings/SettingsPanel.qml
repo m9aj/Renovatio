@@ -132,7 +132,7 @@ Item {
           blurb: Tr.t("User profile, lock screen, and idle power settings."),
           tabs: [{ id: "lock", label: Tr.t("Lock Screen") },
                  { id: "idle", label: Tr.t("Idle & Power") }],
-          keywords: "session lock blur password suspend security idle timeout sleep screen off dpms away never lock after avatar picture name account clock stacked inline flip music song lyrics cover now playing",
+          keywords: "session lock blur password suspend security idle timeout sleep screen off dpms away never lock after screensaver ascii avatar picture name account clock stacked inline flip music song lyrics cover now playing",
           page: sessionPage },
 
         { id: "system", category: "session", icon: "󰍛", label: Tr.t("System"),
