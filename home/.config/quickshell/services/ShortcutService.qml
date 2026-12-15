@@ -49,6 +49,7 @@ Singleton {
         { name: "lock",           label: "Lock screen",          description: "Session · Lock screen" },
         { name: "board",          label: "Task board",           description: "Shell · Open task board" },
         { name: "boardWindow",    label: "Task board window",    description: "Shell · Open task board window" },
+        { name: "calendarWindow", label: "Calendar window",      description: "Shell · Open calendar window" },
         { name: "keys",           label: "Shortcuts cheatsheet", description: "Shell · Show keyboard shortcuts" },
         { name: "cheatsheetWindow", label: "Shortcuts window",   description: "Shell · Open shortcuts window" },
         { name: "zen",            label: "Zen",                  description: "Shell · Toggle top bar" },

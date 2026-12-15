@@ -15,5 +15,6 @@ return {
     file_manager = "nautilus --new-window",
 
     -- The system default browser.
-    browser      = [[gtk-launch "$(xdg-settings get default-web-browser)"]],
+    browser         = [[gtk-launch "$(xdg-settings get default-web-browser)"]],
+    browser_private = [[b="$(xdg-settings get default-web-browser)"; case "$b" in *zen*) zen-browser --private-window ;; *firefox*) firefox --private-window ;; *librewolf*) librewolf --private-window ;; *floorp*) floorp --private-window ;; *brave*) brave --incognito ;; *chrome*) google-chrome-stable --incognito ;; *chromium*) chromium --incognito ;; *) gtk-launch "$b" --private-window ;; esac]],
 }

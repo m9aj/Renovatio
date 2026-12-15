@@ -520,6 +520,21 @@ ShellRoot {
         }
     }
 
+    // The full-month calendar in a floating window.
+    CalendarWindow {
+        id: calendarWindow
+    }
+
+    GlobalShortcut {
+        name: "calendarWindow"
+        description: "Open the calendar in a window"
+        onPressed: {
+            if (!calendarWindow.shown)
+                root.island?.close()
+            calendarWindow.toggle()
+        }
+    }
+
     GlobalShortcut {
         name: "keys"
         description: "Show every key"

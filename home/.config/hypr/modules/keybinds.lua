@@ -80,7 +80,8 @@ hl.config({
 
 bind(mainMod .. " + Return", hl.dsp.exec_cmd(apps.terminal),     { description = "Applications · Open terminal" })
 bind(mainMod .. " + E",      hl.dsp.exec_cmd(apps.file_manager), { description = "Applications · Open file manager" })
-bind(mainMod .. " + B",      hl.dsp.exec_cmd(apps.browser),      { description = "Applications · Open browser" })
+bind(mainMod .. " + B",      hl.dsp.exec_cmd(apps.browser),         { description = "Applications · Open browser" })
+bind(mainMod .. " + P",      hl.dsp.exec_cmd(apps.browser_private), { description = "Applications · Open incognito browser" })
 
 
 -- ── WINDOWS ─────────────────────────────────────────────────────────────────
@@ -453,6 +454,7 @@ bind("",                        hl.dsp.global("quickshell:palette"),    { descri
 bind(mainMod .. " + U",         hl.dsp.global("quickshell:stats"),      { description = "Shell · Open system statistics" })
 bind("", hl.dsp.global("quickshell:board"), { description = "Shell · Open task board" })
 bind(mainMod .. " + T",         hl.dsp.global("quickshell:boardWindow"), { description = "Shell · Open task board window" })
+bind(mainMod .. " + C",         hl.dsp.global("quickshell:calendarWindow"), { description = "Shell · Open calendar window" })
 
 -- · key sheet, read from `hyprctl binds`. H, since / is SHIFT + 7 on a
 -- · Spanish layout

@@ -81,6 +81,20 @@ hl.window_rule({
 })
 
 
+-- · the full-month calendar in a window, floated and sized across most of the screen.
+hl.window_rule({
+    name  = "quickshell-calendar",
+    match = {
+        class = "^(org\\.quickshell)$",
+        title = "^(Calendar)$",
+    },
+
+    float  = true,
+    center = true,
+    size   = "monitor_w*0.8 monitor_h*0.82",
+})
+
+
 -- · imv, a look at one picture from the desk or from yazi, floats over the
 -- · layout instead of reflowing it.
 hl.window_rule({
