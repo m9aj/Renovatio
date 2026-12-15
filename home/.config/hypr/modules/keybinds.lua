@@ -134,10 +134,10 @@ end
 
 bind(mainMod .. " + Q",           hl.dsp.window.close(), { description = "Windows · Close active window" })
 bind(mainMod .. " + SHIFT + Q",   hl.dsp.window.kill(),  { description = "Windows · Force close active window" })
-bind(mainMod .. " + F",           hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Windows · Toggle fullscreen" })
-bind(mainMod .. " + SHIFT + F",   hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }),  { description = "Windows · Maximize window (keep bar)" })
+bind("",                              hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Windows · Toggle fullscreen" })
+bind("",                              hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }),  { description = "Windows · Maximize window (keep bar)" })
 bind(mainMod .. " + SHIFT + Space", float_centred,        { description = "Windows · Toggle floating window" })
-bind(mainMod .. " + P",           hl.dsp.window.pseudo(), { description = "Windows · Toggle pseudo-tiling" })
+bind("",                              hl.dsp.window.pseudo(), { description = "Windows · Toggle pseudo-tiling" })
 bind(mainMod .. " + J",           flip_split,             { description = "Windows · Flip split direction" })
 bind(mainMod .. " + L",         hl.dsp.global("quickshell:layout"), { description = "Windows · Cycle window layout" })
 
@@ -359,10 +359,10 @@ end
 
 bind(mainMod .. " + CTRL + left",         hl.dsp.focus({ monitor = "l" }), { description = "Screens · Focus monitor left" })
 bind(mainMod .. " + CTRL + right",        hl.dsp.focus({ monitor = "r" }), { description = "Screens · Focus monitor right" })
-bind(mainMod .. " + ALT + left",          hl.dsp.window.move({ monitor = "l" }), { description = "Screens · Move window to monitor left" })
-bind(mainMod .. " + ALT + right",         hl.dsp.window.move({ monitor = "r" }), { description = "Screens · Move window to monitor right" })
-bind(mainMod .. " + ALT + SHIFT + left",  trade_workspace("l"), { description = "Screens · Move workspace to monitor left" })
-bind(mainMod .. " + ALT + SHIFT + right", trade_workspace("r"), { description = "Screens · Move workspace to monitor right" })
+bind("",                              hl.dsp.window.move({ monitor = "l" }), { description = "Screens · Move window to monitor left" })
+bind("",                              hl.dsp.window.move({ monitor = "r" }), { description = "Screens · Move window to monitor right" })
+bind("",                              trade_workspace("l"), { description = "Screens · Move workspace to monitor left" })
+bind("",                              trade_workspace("r"), { description = "Screens · Move workspace to monitor right" })
 
 
 -- ── MEDIA KEYS ──────────────────────────────────────────────────────────────
@@ -448,11 +448,11 @@ bind("SUPER_L", hl.dsp.global("quickshell:workspaceNumber"),
 bind(mainMod .. " + A",         hl.dsp.global("quickshell:controls"),   { description = "Shell · Open Control Center" })
 bind(mainMod .. " + TAB",       hl.dsp.global("quickshell:overview"),   { description = "Shell · Open workspace overview" })
 bind("", hl.dsp.global("quickshell:settings"), { description = "Shell · Open settings" })
-bind(mainMod .. " + T",         hl.dsp.global("quickshell:appearance"), { description = "Shell · Open appearance" })
-bind(mainMod .. " + SHIFT + T", hl.dsp.global("quickshell:palette"),    { description = "Shell · Open color palette" })
+bind(mainMod .. " + CTRL + T",  hl.dsp.global("quickshell:appearance"), { description = "Shell · Open appearance" })
+bind("",                        hl.dsp.global("quickshell:palette"),    { description = "Shell · Open color palette" })
 bind(mainMod .. " + U",         hl.dsp.global("quickshell:stats"),      { description = "Shell · Open system statistics" })
 bind("", hl.dsp.global("quickshell:board"), { description = "Shell · Open task board" })
-bind(mainMod .. " + SHIFT + B", hl.dsp.global("quickshell:boardWindow"), { description = "Shell · Open task board window" })
+bind(mainMod .. " + T",         hl.dsp.global("quickshell:boardWindow"), { description = "Shell · Open task board window" })
 
 -- · key sheet, read from `hyprctl binds`. H, since / is SHIFT + 7 on a
 -- · Spanish layout
