@@ -67,6 +67,20 @@ hl.window_rule({
 })
 
 
+-- · the task board in a window, floated and sized like Keys.
+hl.window_rule({
+    name  = "quickshell-board",
+    match = {
+        class = "^(org\\.quickshell)$",
+        title = "^(Task board)$",
+    },
+
+    float  = true,
+    center = true,
+    size   = {1200, 780},
+})
+
+
 -- · imv, a look at one picture from the desk or from yazi, floats over the
 -- · layout instead of reflowing it.
 hl.window_rule({

@@ -320,13 +320,52 @@ ColumnLayout {
                 anchors.bottomMargin: entry.open ? 44 : 0
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                // Right-click forgets a saved network, as the bin icon does.
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        if (entry.modelData.known) {
+                            if (root.expanded === entry.modelData.ssid)
+                                root.expanded = ""
+                            NetworkService.forget(entry.modelData.ssid)
+                        }
+                        return
+                    }
                     if (entry.modelData.active) {
                         NetworkService.disconnect(entry.modelData.ssid)
                     } else if (entry.modelData.known || !entry.modelData.secure) {
                         NetworkService.connect(entry.modelData.ssid)
                     } else {
                         root.expanded = entry.open ? "" : entry.modelData.ssid
+                    }
+                }
+            }
+
+            // Forget, on a saved network under the pointer. Declared after
+            // the row's area so a click here goes here.
+            Text {
+                anchors.right: parent.right
+                anchors.rightMargin: (entry.modelData.active || entry.modelData.secure) ? 32 : 12
+                y: Math.round((48 - height) / 2)
+                visible: entry.modelData.known && !entry.busy
+                    && (entryMouse.containsMouse || forgetMouse.containsMouse)
+                text: "󰆴"
+                font.family: Theme.fontMono
+                font.pixelSize: 14
+                color: forgetMouse.containsMouse ? Theme.red : Theme.textMuted
+
+                Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+
+                MouseArea {
+                    id: forgetMouse
+                    anchors.fill: parent
+                    anchors.margins: -6
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (root.expanded === entry.modelData.ssid)
+                            root.expanded = ""
+                        NetworkService.forget(entry.modelData.ssid)
                     }
                 }
             }

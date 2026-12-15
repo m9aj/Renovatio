@@ -34,7 +34,7 @@ Singleton {
 
     // The view persists between openings; the query does not, so a stale
     // filter never hides rows.
-    property string view: "find"
+    property string view: "updates"
     property string query: ""
 
     // "mine" (explicitly installed, `pacman -Qe`), "all" or "aur".

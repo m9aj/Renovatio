@@ -137,6 +137,9 @@ def map_task(raw: dict, index: int = 0) -> dict | None:
     status = raw.get("status", 0)
     if status in SKIP_STATUSES:
         return None
+    recurrence = str(raw.get("recurrence_type") or "").strip().lower()
+    if recurrence not in ("", "none") and not raw.get("recurring_parent_uid"):
+        return None
     uid = str(raw.get("uid") or raw.get("id") or "").strip()
     if not uid:
         return None

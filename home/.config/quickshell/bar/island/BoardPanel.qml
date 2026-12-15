@@ -33,9 +33,10 @@ FocusScope {
     readonly property int gap: 12
 
     // Laid out at the declared size from the first frame, whatever size the
-    // island is animating through.
-    readonly property int roomWidth: TasksService.panelWidth - 2 * Theme.panelPadding
-    readonly property int roomHeight: TasksService.panelHeight - 2 * Theme.panelPadding
+    // island is animating through. Overridden by `BoardWindow` when popped out.
+    property int roomWidth: TasksService.panelWidth - 2 * Theme.panelPadding
+    property int roomHeight: TasksService.panelHeight - 2 * Theme.panelPadding
+    property bool canPopOut: true
 
     Component.onCompleted: root.forceActiveFocus()
     Component.onDestruction: TasksService.leave()
@@ -545,25 +546,40 @@ FocusScope {
 
             // ── FOOTER ──────────────────────────────────────────────────
 
-            Text {
+            RowLayout {
                 Layout.fillWidth: true
-                text: {
-                    const pending = TasksService.pending
-                    const over = TasksService.overdue.length
-                    const today = TasksService.pendingOn(TasksService.todayKey)
-                    if (TasksService.count === 0)
-                        return Tr.t("Nothing on the board yet")
-                    const parts = [Tr.t(pending === 1 ? "%1 task open" : "%1 tasks open").arg(pending)]
-                    if (today > 0)
-                        parts.push(Tr.t("%1 due today").arg(today))
-                    if (over > 0)
-                        parts.push(Tr.t("%1 overdue").arg(over))
-                    return parts.join(" · ")
+                spacing: 8
+
+                Text {
+                    Layout.fillWidth: true
+                    text: {
+                        const pending = TasksService.pending
+                        const over = TasksService.overdue.length
+                        const today = TasksService.pendingOn(TasksService.todayKey)
+                        if (TasksService.count === 0)
+                            return Tr.t("Nothing on the board yet")
+                        const parts = [Tr.t(pending === 1 ? "%1 task open" : "%1 tasks open").arg(pending)]
+                        if (today > 0)
+                            parts.push(Tr.t("%1 due today").arg(today))
+                        if (over > 0)
+                            parts.push(Tr.t("%1 overdue").arg(over))
+                        return parts.join(" · ")
+                    }
+                    elide: Text.ElideRight
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: TasksService.overdue.length > 0 ? Theme.red : Theme.textMuted
                 }
-                elide: Text.ElideRight
-                font.family: Theme.fontMono
-                font.pixelSize: Theme.fontSizeSmall
-                color: TasksService.overdue.length > 0 ? Theme.red : Theme.textMuted
+
+                IconButton {
+                    visible: root.canPopOut
+                    icon: "󰏌"
+                    iconSize: 13
+                    onClicked: {
+                        root.closed()
+                        TasksService.windowRequested()
+                    }
+                }
             }
         }
     }

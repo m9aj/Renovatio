@@ -497,6 +497,29 @@ ShellRoot {
         onPressed: root.island?.toggle("board")
     }
 
+    // The task board in a larger floating window, beside the island's.
+    BoardWindow {
+        id: boardWindow
+    }
+
+    GlobalShortcut {
+        name: "boardWindow"
+        description: "Open the task board in a window"
+        onPressed: {
+            if (!boardWindow.shown)
+                root.island?.close()
+            boardWindow.toggle()
+        }
+    }
+
+    Connections {
+        target: TasksService
+        function onWindowRequested(): void {
+            root.island?.close()
+            boardWindow.shown = true
+        }
+    }
+
     GlobalShortcut {
         name: "keys"
         description: "Show every key"

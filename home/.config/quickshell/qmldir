@@ -184,6 +184,7 @@ Screensaver      1.0 Screensaver.qml
 LockSurface      1.0 lock/LockSurface.qml
 SessionPanel     1.0 bar/island/SessionPanel.qml
 BoardPanel       1.0 bar/island/BoardPanel.qml
+BoardWindow      1.0 bar/island/BoardWindow.qml
 KeysPanel        1.0 bar/island/KeysPanel.qml
 KeysWindow       1.0 bar/island/KeysWindow.qml
 MediaPanel       1.0 bar/island/MediaPanel.qml

@@ -25,6 +25,7 @@ Singleton {
     id: root
 
     readonly property bool ready: true
+    signal windowRequested()
 
     readonly property string tududiScript: Quickshell.shellPath("scripts/tududi.py")
     property bool tududiAvailable: false

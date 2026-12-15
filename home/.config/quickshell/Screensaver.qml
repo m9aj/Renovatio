@@ -22,7 +22,7 @@ PanelWindow {
     WlrLayershell.namespace: "renovatio-screensaver"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-    exclusiveZone: -1
+    exclusionMode: ExclusionMode.Ignore
     anchors {
         top: true
         bottom: true
@@ -53,19 +53,12 @@ PanelWindow {
             IdleService.stopScreensaver()
     }
 
-    // Fade in smoothly on mount.
+    // Solid stage; Hyprland's `layersIn` handles the fade-in without double-fading.
     Item {
         id: stage
 
         anchors.fill: parent
         focus: true
-        opacity: 0
-
-        Component.onCompleted: opacity = 1
-
-        Behavior on opacity {
-            NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
-        }
 
         Keys.onPressed: event => {
             event.accepted = true
@@ -269,6 +262,7 @@ PanelWindow {
         Item {
             anchors.fill: parent
             visible: root.style === "wallpaper"
+            clip: true
 
             Image {
                 id: wpImage
@@ -276,16 +270,12 @@ PanelWindow {
                 anchors.fill: parent
                 source: WallpaperService.currentWallpaper
                     ? `file://${WallpaperService.currentWallpaper}` : ""
+                sourceSize.width: Math.max(1, root.width * 2)
+                sourceSize.height: Math.max(1, root.height * 2)
                 fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                scale: 1.04
-
-                SequentialAnimation on scale {
-                    running: root.style === "wallpaper" && root.visible
-                    loops: Animation.Infinite
-                    NumberAnimation { from: 1.0; to: 1.08; duration: 24000; easing.type: Easing.InOutSine }
-                    NumberAnimation { from: 1.08; to: 1.0; duration: 24000; easing.type: Easing.InOutSine }
-                }
+                asynchronous: false
+                cache: true
+                smooth: true
             }
 
             Rectangle {

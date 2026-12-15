@@ -452,6 +452,7 @@ bind(mainMod .. " + T",         hl.dsp.global("quickshell:appearance"), { descri
 bind(mainMod .. " + SHIFT + T", hl.dsp.global("quickshell:palette"),    { description = "Shell · Open color palette" })
 bind(mainMod .. " + U",         hl.dsp.global("quickshell:stats"),      { description = "Shell · Open system statistics" })
 bind("", hl.dsp.global("quickshell:board"), { description = "Shell · Open task board" })
+bind(mainMod .. " + SHIFT + B", hl.dsp.global("quickshell:boardWindow"), { description = "Shell · Open task board window" })
 
 -- · key sheet, read from `hyprctl binds`. H, since / is SHIFT + 7 on a
 -- · Spanish layout
