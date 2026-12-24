@@ -21,7 +21,7 @@ QtObject {
 
     readonly property string script: Quickshell.shellPath("scripts/theme_manager.py")
 
-    property string activeId: "adaptive"
+    readonly property string activeId: "adaptive"
     property var dynamicColors: null
 
     // The adaptive entry has no static colours: they come from the wallpaper.
@@ -33,47 +33,27 @@ QtObject {
         colors: null
     })
 
-    // Built from Palettes so a palette is described exactly once.
-    readonly property var availableThemes: [root.adaptiveTheme].concat(Palettes.list)
-
     // The wallpaper colours once extracted, the current theme until then.
     readonly property var adaptiveSwatches: root.dynamicColors
         ? [root.dynamicColors.background, root.dynamicColors.surface,
            root.dynamicColors.accent, root.dynamicColors.text]
         : [Theme.background, Theme.surface, Theme.accent, Theme.text]
 
-    // Restores the persisted choice on startup.
-    readonly property Process stateProcess: Process {
-        command: [root.script, "get-state"]
-        running: true
-        stdout: StdioCollector {
-            // streamFinished, not textChanged: the collector fires per chunk
-            // and JSON.parse on half a document throws.
-            onStreamFinished: {
-                const state = root.parseJson(text, "shell state")
-                if (state && state.activeTheme)
-                    root.setTheme(state.activeTheme, false)
-            }
-        }
-    }
-
     readonly property Process extractProcess: Process {
         command: [root.script, "extract-colors"]
+        running: true
         stdout: StdioCollector {
             onStreamFinished: {
                 const colors = root.parseJson(text, "wallpaper colours")
                 if (!colors)
                     return
                 root.dynamicColors = colors
-                if (root.activeId === "adaptive") {
-                    Theme.apply(colors, root.adaptiveTheme.name)
+                Theme.apply(colors, root.adaptiveTheme.name)
+                if (SettingsService.arrived)
                     root.pushTerminal(colors)
-                }
             }
         }
     }
-
-    readonly property Process persistProcess: Process {}
 
     // The applications to write, as the shell holds them, ahead of the
     // settings file's next write.
@@ -157,11 +137,13 @@ QtObject {
         function onArrivedChanged(): void {
             root.pushedTargets = root.themeTargets
             root.pushTerminalSettings()
+            if (root.dynamicColors)
+                root.pushTerminal(root.dynamicColors)
         }
     }
 
     // The backend writes the colour fragment kitty.conf includes and repaints
-    // open kitty windows.
+    // open kitty windows, plus themed apps using Day/Night mode.
     function pushTerminal(colors: var): void {
         if (!colors)
             return
@@ -170,7 +152,7 @@ QtObject {
             return
         }
         root.terminalProcess.command = [root.script, "push-terminal-palette",
-                                        JSON.stringify(colors)]
+                                        JSON.stringify(colors), SettingsService.dayNightMode]
         root.terminalProcess.running = true
     }
 
@@ -179,9 +161,7 @@ QtObject {
 
     // The colours on screen, for a push that is not a change of palette.
     function currentColors(): var {
-        if (root.activeId === "adaptive")
-            return root.dynamicColors
-        return Palettes.byId(root.activeId)?.colors ?? null
+        return root.dynamicColors
     }
 
     // A program switched back on in Settings is painted at once rather than
@@ -211,30 +191,10 @@ QtObject {
         root.extractProcess.running = true
     }
 
-    function setTheme(themeId: string, persist = true): void {
-        root.activeId = themeId
-        Theme.activeId = themeId
-
-        if (themeId === "adaptive") {
-            if (root.dynamicColors) {
-                Theme.apply(root.dynamicColors, root.adaptiveTheme.name)
-                root.pushTerminal(root.dynamicColors)
-            } else {
-                root.reloadAdaptiveColors()
-            }
-        } else {
-            const palette = Palettes.byId(themeId)
-            if (palette) {
-                Theme.apply(palette.colors, palette.name)
-                root.pushTerminal(palette.colors)
-            } else {
-                console.warn("Unknown palette:", themeId)
-            }
-        }
-
-        if (persist) {
-            root.persistProcess.command = [root.script, "set-theme", themeId]
-            root.persistProcess.running = true
-        }
+    function pushApps(): void {
+        if (root.dynamicColors)
+            root.pushTerminal(root.dynamicColors)
+        else
+            root.reloadAdaptiveColors()
     }
 }

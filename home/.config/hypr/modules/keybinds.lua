@@ -450,7 +450,6 @@ bind(mainMod .. " + A",         hl.dsp.global("quickshell:controls"),   { descri
 bind(mainMod .. " + TAB",       hl.dsp.global("quickshell:overview"),   { description = "Shell · Open workspace overview" })
 bind("", hl.dsp.global("quickshell:settings"), { description = "Shell · Open settings" })
 bind(mainMod .. " + CTRL + T",  hl.dsp.global("quickshell:appearance"), { description = "Shell · Open appearance" })
-bind("",                        hl.dsp.global("quickshell:palette"),    { description = "Shell · Open color palette" })
 bind(mainMod .. " + U",         hl.dsp.global("quickshell:stats"),      { description = "Shell · Open system statistics" })
 bind("", hl.dsp.global("quickshell:board"), { description = "Shell · Open task board" })
 bind(mainMod .. " + T",         hl.dsp.global("quickshell:boardWindow"), { description = "Shell · Open task board window" })

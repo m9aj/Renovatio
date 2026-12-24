@@ -53,7 +53,7 @@ Singleton {
         { id: "launcher",   icon: "󰍉", label: Tr.t("Launcher"),
           detail: Tr.t("Where you already are"),                 panel: "launcher" },
         { id: "appearance", icon: "󰏘", label: Tr.t("Appearance"),
-          detail: Tr.t("The wallpaper and the palette"),         panel: "appearance" },
+          detail: Tr.t("Wallpapers & favourites"),               panel: "appearance" },
         { id: "session",    icon: "󰐥", label: Tr.t("Session menu"),
           detail: Tr.t("Lock, log out, suspend, restart, off"),  panel: "session" },
         { id: "keys",       icon: "󰌌", label: Tr.t("Keys"),
@@ -215,6 +215,14 @@ Singleton {
             action: () => NetworkService.toggleWifi()
         },
         Toggle {
+            key: "vpn"; icon: NetworkService.vpnIcon; label: Tr.t("VPN")
+            detail: NetworkService.vpnDetail
+            active: NetworkService.vpnConnected
+            available: NetworkService.vpnAvailable
+            expandable: NetworkService.vpnAvailable; panel: "vpn"
+            action: () => NetworkService.toggleVpn()
+        },
+        Toggle {
             key: "bluetooth"; icon: BluetoothService.icon; label: Tr.t("Bluetooth")
             detail: BluetoothService.summary
             active: BluetoothService.enabled
@@ -273,7 +281,7 @@ Singleton {
         },
         Toggle {
             key: "daynight"; icon: DayNightService.isDay ? "󰖙" : "󰖔"; label: Tr.t("Day / Night")
-            detail: DayNightService.isDay ? Tr.t("Day theme") : Tr.t("Night theme")
+            detail: DayNightService.isDay ? Tr.t("Light apps") : Tr.t("Dark apps")
             active: DayNightService.isDay
             action: () => DayNightService.toggle()
         },

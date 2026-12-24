@@ -178,12 +178,6 @@ Singleton {
 
         CompositorService.reassert()
 
-        // Palette before wallpaper. With the adaptive palette the wallpaper's
-        // `applied` repaints, so it is only set here if not already active.
-        const palette = target.palette
-        if (palette !== "" && palette !== ThemeService.activeId
-                && (palette === "adaptive" || Palettes.byId(palette)))
-            ThemeService.setTheme(palette)
         root.showWallpaper(target.wallpaper)
 
         OsdService.requested("󰀉", target.name, -1)
@@ -329,14 +323,11 @@ Singleton {
     // it does not carry is the default's (`complete`), never the last
     // profile's.
     function fromDocument(document: var, fallback: string): var {
-        const palette = typeof document.palette === "string"
-            && (document.palette === "adaptive" || Palettes.byId(document.palette))
-            ? document.palette : ""
         return {
             id: root.newId(),
             name: root.uniqueName(typeof document.name === "string" ? document.name : fallback, ""),
             wallpaper: root.resolveWallpaper(document.wallpaper),
-            palette: palette,
+            palette: "adaptive",
             settings: SettingsService.complete(document.settings)
         }
     }

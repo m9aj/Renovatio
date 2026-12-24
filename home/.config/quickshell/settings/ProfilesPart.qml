@@ -60,9 +60,6 @@ Item {
         const widgets = (values.desktopWidgets ?? []).filter(row => !row.edge).length
         parts.push(widgets === 0 ? Tr.t("nothing on the desk")
             : `${widgets} ${Tr.t(widgets === 1 ? "widget" : "widgets")}`)
-        const fixed = palette !== "" && palette !== "adaptive" ? Palettes.byId(palette) : null
-        if (fixed)
-            parts.push(fixed.name)
         return parts.join(" · ")
     }
 

@@ -43,7 +43,6 @@ Singleton {
         { name: "overview",       label: "Workspace overview",   description: "Shell · Open workspace overview" },
         { name: "settings",       label: "Settings",             description: "Shell · Open settings" },
         { name: "appearance",     label: "Appearance",           description: "Shell · Open appearance" },
-        { name: "palette",        label: "Palette",              description: "Shell · Open color palette" },
         { name: "stats",          label: "System statistics",    description: "Shell · Open system statistics" },
         { name: "session",        label: "Session menu",         description: "Session · Session menu" },
         { name: "lock",           label: "Lock screen",          description: "Session · Lock screen" },

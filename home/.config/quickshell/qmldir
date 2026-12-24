@@ -1,7 +1,6 @@
 module QuickshellConfig
 
 singleton Theme              1.0 theme/Theme.qml
-singleton Palettes           1.0 theme/Palettes.qml
 singleton Motion             1.0 theme/Motion.qml
 singleton Tr                 1.0 theme/Tr.qml
 

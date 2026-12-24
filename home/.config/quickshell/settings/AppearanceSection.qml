@@ -55,15 +55,15 @@ SettingsSection {
         spacing: root.spacing
         visible: root.tab === "wallpaper"
 
-        // Theme and wallpaper are chosen in the island's appearance panel;
+        // Wallpaper is chosen in the island's appearance panel;
         // this row only opens it.
         SettingGroup {
             title: Tr.t("Theme")
-            note: Tr.t("The color palette is generated from your wallpaper.")
-            hint: Tr.t("Opens the island appearance panel to pick wallpapers and color palettes together.")
+            note: Tr.t("Your color palette is generated adaptively from your wallpaper.")
+            hint: Tr.t("Opens the island appearance panel to pick wallpapers and favourites.")
 
             SettingRow {
-                label: Tr.t("Theme & wallpaper")
+                label: Tr.t("Wallpaper")
                 reading: Tr.t(Theme.activeName)
 
                 PillButton {
@@ -79,8 +79,8 @@ SettingsSection {
 
         SettingGroup {
             title: Tr.t("Day & Night")
-            note: Tr.t("Switch between a Day and Night theme + wallpaper pair manually or on a schedule.")
-            hint: Tr.t("Also updates GTK color-scheme (light/dark). Click 'Use current' to save your active theme and wallpaper as either the Day or Night preset.")
+            note: Tr.t("Switch apps between light and dark adaptive palettes + optional Day/Night wallpapers.")
+            hint: Tr.t("Updates GTK, Qt/KDE, Code-OSS, Zen, and gsettings color-scheme while keeping the shell and terminal dark. Click 'Use current' to save your active wallpaper as the Day or Night preset.")
 
             SettingRow {
                 label: Tr.t("Active mode")
@@ -137,13 +137,9 @@ SettingsSection {
 
             SettingRow {
                 label: Tr.t("Day preset")
-                reading: {
-                    const name = DayNightService.themeLabel(SettingsService.dayTheme)
-                    const wall = SettingsService.dayWallpaper
-                        ? SettingsService.dayWallpaper.split("/").pop()
-                        : Tr.t("Keep wallpaper")
-                    return `${name} · ${wall}`
-                }
+                reading: SettingsService.dayWallpaper
+                    ? SettingsService.dayWallpaper.split("/").pop()
+                    : Tr.t("Keep current wallpaper")
 
                 PillButton {
                     text: Tr.t("Use current")
@@ -155,13 +151,9 @@ SettingsSection {
 
             SettingRow {
                 label: Tr.t("Night preset")
-                reading: {
-                    const name = DayNightService.themeLabel(SettingsService.nightTheme)
-                    const wall = SettingsService.nightWallpaper
-                        ? SettingsService.nightWallpaper.split("/").pop()
-                        : Tr.t("Keep wallpaper")
-                    return `${name} · ${wall}`
-                }
+                reading: SettingsService.nightWallpaper
+                    ? SettingsService.nightWallpaper.split("/").pop()
+                    : Tr.t("Keep current wallpaper")
 
                 PillButton {
                     text: Tr.t("Use current")

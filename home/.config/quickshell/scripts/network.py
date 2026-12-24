@@ -121,9 +121,35 @@ def connect(ssid, password=None):
     return nmcli(*arguments, timeout=60) is not None
 
 
+def vpns():
+    result = nmcli("-t", "-f", "NAME,TYPE,STATE", "connection", "show")
+    if result is None:
+        return []
+
+    entries = []
+    for line in result.stdout.splitlines():
+        fields = split_terse(line)
+        if len(fields) < 3:
+            continue
+        name, conn_type, state = fields[0], fields[1], fields[2]
+        if conn_type not in ("vpn", "wireguard"):
+            continue
+        entries.append({
+            "name": name,
+            "type": conn_type,
+            "active": state == "activated",
+            "activating": state == "activating",
+        })
+
+    return sorted(entries, key=lambda v: (not v["active"], v["name"].lower()))
+
+
 def main():
     if len(sys.argv) < 2:
-        sys.stderr.write("Usage: network.py list | connect <ssid> [password] | disconnect <ssid> | forget <ssid>\n")
+        sys.stderr.write(
+            "Usage: network.py list | rescan | connect <ssid> [password] | "
+            "disconnect <ssid> | forget <ssid> | vpn-list | vpn-up <name> | vpn-down <name>\n"
+        )
         sys.exit(1)
 
     action = sys.argv[1]
@@ -141,6 +167,12 @@ def main():
         sys.exit(0 if nmcli("connection", "down", "id", argument) is not None else 1)
     elif action == "forget" and argument:
         sys.exit(0 if nmcli("connection", "delete", "id", argument) is not None else 1)
+    elif action == "vpn-list":
+        print(json.dumps(vpns()))
+    elif action == "vpn-up" and argument:
+        sys.exit(0 if nmcli("connection", "up", "id", argument, timeout=30) is not None else 1)
+    elif action == "vpn-down" and argument:
+        sys.exit(0 if nmcli("connection", "down", "id", argument, timeout=20) is not None else 1)
     else:
         sys.stderr.write(f"Unknown action: {action}\n")
         sys.exit(1)

@@ -129,8 +129,6 @@ Singleton {
     readonly property alias dayNightMode: config.dayNightMode
     readonly property alias dayStart: config.dayStart
     readonly property alias nightStart: config.nightStart
-    readonly property alias dayTheme: config.dayTheme
-    readonly property alias nightTheme: config.nightTheme
     readonly property alias dayWallpaper: config.dayWallpaper
     readonly property alias nightWallpaper: config.nightWallpaper
     readonly property alias overviewScratchpads: config.overviewScratchpads
@@ -767,13 +765,11 @@ Singleton {
             { label: "Tokyo",    zone: "Asia/Tokyo" }
         ]
 
-        // Scheduled and manual Day/Night theme + wallpaper switcher.
+        // Scheduled and manual Day/Night adaptive app + wallpaper switcher.
         property bool dayNightEnabled: false
         property string dayNightMode: "night"
         property string dayStart: "07:00"
         property string nightStart: "19:00"
-        property string dayTheme: "catppuccin_latte"
-        property string nightTheme: "catppuccin_mocha"
         property string dayWallpaper: ""
         property string nightWallpaper: ""
 

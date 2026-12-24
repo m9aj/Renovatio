@@ -72,9 +72,7 @@ ClippingRectangle {
         ColorSwatch {
             Layout.alignment: Qt.AlignVCenter
             swatchSize: 11
-            colors: ThemeService.activeId === "adaptive"
-                ? ThemeService.adaptiveSwatches
-                : (Palettes.byId(ThemeService.activeId)?.swatches ?? ThemeService.adaptiveSwatches)
+            colors: ThemeService.adaptiveSwatches
         }
 
         ColumnLayout {

@@ -91,12 +91,12 @@ Rectangle {
     readonly property var panelSizes: ({
         controls:   { width: ControlsService.panelWidth, height: ControlsService.panelHeight },
         appearance: root.appearanceSize,
-        palette:    root.appearanceSize,
         stats:      { width: 940,  height: 614 },
         // Depends on the results when `launcherFits` is on.
         launcher:   { width: LauncherService.panelWidth,
                       height: LauncherService.panelHeight },
         wifi:       { width: 420,  height: 500 + root.connectivityTabsHeight },
+        vpn:        { width: NetworkService.vpnPanelWidth, height: NetworkService.vpnPanelHeight },
         // The control centre's volume, opened out.
         sound:      { width: AudioService.panelWidth,
                       height: AudioService.panelHeight + root.connectivityTabsHeight },
@@ -175,9 +175,9 @@ Rectangle {
     readonly property var panelComponents: ({
         controls: controlsPanel,
         appearance: appearancePanel,
-        palette: appearancePanel,
         launcher: launcherPanel,
         wifi: networkDetail,
+        vpn: vpnDetail,
         sound: soundDetail,
         microphone: microphoneDetail,
         nightlight: nightLightDetail,
@@ -563,10 +563,7 @@ Rectangle {
     Component {
         id: appearancePanel
         AppearancePanel {
-            page: islandState.openPanel === "palette" ? "palette" : "wallpaper"
             onClosed: root.close()
-            // Up and Down switch strips by panel name, so `page` follows
-            // `openPanel`.
             onPanelRequested: panel => root.open(panel)
         }
     }
@@ -621,6 +618,11 @@ Rectangle {
     Component {
         id: powerDetail
         PowerDetail { onBack: root.open("controls") }
+    }
+
+    Component {
+        id: vpnDetail
+        VpnDetail { onBack: root.open("controls") }
     }
 
     Component {

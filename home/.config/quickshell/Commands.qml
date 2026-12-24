@@ -418,15 +418,19 @@ Scope {
         target: "theme"
 
         function list(): string {
-            return root.ok({ current: ThemeService.activeId,
-                             palettes: ThemeService.availableThemes.map(entry => ({ id: entry.id, name: entry.name })) })
+            return root.ok({ current: "adaptive", mode: SettingsService.dayNightMode })
         }
 
         function set(id: string): string {
-            if (!ThemeService.availableThemes.some(entry => entry.id === id))
-                return root.fail(`not a palette: "${id}" (renovatio theme list)`)
-            ThemeService.setTheme(id)
-            return root.ok({ palette: id })
+            if (id === "day" || id === "night") {
+                DayNightService.applyMode(id)
+                return root.ok({ theme: "adaptive", mode: id })
+            }
+            if (id === "adaptive") {
+                ThemeService.reloadAdaptiveColors()
+                return root.ok({ theme: "adaptive", mode: SettingsService.dayNightMode })
+            }
+            return root.fail(`usage: day | night | adaptive (got "${id}")`)
         }
     }
 

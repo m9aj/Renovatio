@@ -483,14 +483,6 @@ ShellRoot {
         onPressed: root.island?.toggle("appearance")
     }
 
-    // Same panel, on the palette strip. Each name only closes from its own
-    // strip.
-    GlobalShortcut {
-        name: "palette"
-        description: "Open the island appearance panel on the palettes"
-        onPressed: root.island?.toggle("palette")
-    }
-
     GlobalShortcut {
         name: "board"
         description: "Open the task board"

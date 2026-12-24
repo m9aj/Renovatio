@@ -17,16 +17,15 @@ import "../../theme"
 import "../../services"
 import "../../components"
 
-// The favourites, the wallpapers and the palettes, each as a strip
-// (`Carousel`): the tile in the middle large, its neighbours stepping away.
-// Left and Right slide, Enter applies. The wallpapers are the collection as
-// it is on disk, pictures and videos together: a folder is a tile too, Enter
-// opens it, and its first tile, or Backspace, goes back up. A video is marked
-// and plays in the middle. Ctrl+D marks a wallpaper as a favourite, and the
-// favourites are the page above. Typing searches the whole collection, or the
-// favourites, by name; Escape clears the search. Up and Down move between the three pages,
-// the second shortcut opens on the palettes, and the chevrons in the footer
-// do it with the pointer.
+// The favourites and the wallpapers, each as a strip (`Carousel`): the tile in
+// the middle large, its neighbours stepping away. Left and Right slide, Enter
+// applies. The wallpapers are the collection as it is on disk, pictures and
+// videos together: a folder is a tile too, Enter opens it, and its first tile,
+// or Backspace, goes back up. A video is marked and plays in the middle. Ctrl+D
+// marks a wallpaper as a favourite, and the favourites are the page above.
+// Typing searches the whole collection, or the favourites, by name; Escape
+// clears the search. Up and Down move between the two pages, and the chevrons
+// in the footer do it with the pointer.
 //
 // The wallpaper directories are rescanned whenever the panel opens, so there
 // is no refresh button.
@@ -36,27 +35,19 @@ FocusScope {
     signal closed()
     signal panelRequested(string panel)
 
-    // `wallpaper` or `palette`: the name the panel was opened under, so the
-    // shortcut slides a panel that is already open. `shown` is the page on
-    // screen, which can also be `favourites`, a page with no name of its own.
-    property string page: "wallpaper"
-    property string shown: root.page
-    onPageChanged: root.shown = root.page
+    property string shown: "wallpaper"
 
-    readonly property var pages: ["favourites", "wallpaper", "palette"]
+    readonly property var pages: ["favourites", "wallpaper"]
     readonly property int shownIndex: root.pages.indexOf(root.shown)
-    readonly property bool onPalette: root.shown === "palette"
     readonly property bool onFavourites: root.shown === "favourites"
 
     readonly property int gap: 12
     readonly property int tileWidth: 160
     readonly property int tileHeight: 100
     readonly property real centreScale: 1.25
-    readonly property int daub: 12
     readonly property int loadReach: 8
 
-    readonly property Carousel strip:
-        root.onPalette ? palettes : root.onFavourites ? favourites : wallpapers
+    readonly property Carousel strip: root.onFavourites ? favourites : wallpapers
 
     // The folder the wallpapers strip is in, "" at the top. Until the person
     // moves, it opens in the folder of what is applied.
@@ -67,7 +58,7 @@ FocusScope {
     property string query: ""
     readonly property bool searching: root.query.trim() !== ""
     // The search shows in the footer while something is typed.
-    readonly property bool typing: root.query !== "" && !root.onPalette
+    readonly property bool typing: root.query !== ""
     readonly property var wallView: root.searching ? root.matching(WallpaperService.collection)
         : WallpaperService.viewOf(WallpaperService.collection, root.folder)
     readonly property var favView: root.searching ? root.matching(WallpaperService.favourites)
@@ -75,7 +66,6 @@ FocusScope {
 
     readonly property var centredWallpaper: root.wallView[wallpapers.current] ?? null
     readonly property var centredFavourite: root.favView[favourites.current] ?? null
-    readonly property var centredPalette: ThemeService.availableThemes[palettes.current] ?? null
 
     Component.onCompleted: {
         WallpaperService.scan()
@@ -87,8 +77,6 @@ FocusScope {
     // the list when the scan returns a moment after opening.
     readonly property int appliedWallpaper: root.firstIn(root.wallView)
     readonly property int appliedFavourite: root.firstIn(root.favView)
-    readonly property int activePalette: Math.max(0, ThemeService.availableThemes.findIndex(
-        entry => entry.id === ThemeService.activeId))
 
     // What is applied, or past the tile back up.
     function firstIn(view: var): int {
@@ -101,7 +89,6 @@ FocusScope {
             root.folder = WallpaperService.folderOfChosen(WallpaperService.collection)
         wallpapers.goTo(root.appliedWallpaper)
         favourites.goTo(root.appliedFavourite)
-        palettes.goTo(root.activePalette)
     }
 
     Connections {
@@ -111,11 +98,6 @@ FocusScope {
     }
 
     function apply(): void {
-        if (root.onPalette) {
-            if (root.centredPalette)
-                ThemeService.setTheme(root.centredPalette.id)
-            return
-        }
         const entry = root.onFavourites ? root.centredFavourite : root.centredWallpaper
         if (!entry)
             return
@@ -127,8 +109,7 @@ FocusScope {
 
     // Ctrl+D, on a picture or a video: into the favourites, or out of them.
     function favour(): void {
-        const entry = root.onFavourites ? root.centredFavourite
-            : root.onPalette ? null : root.centredWallpaper
+        const entry = root.onFavourites ? root.centredFavourite : root.centredWallpaper
         if (entry && entry.path && !entry.kind)
             WallpaperService.toggleFavourite(entry.path)
     }
@@ -208,25 +189,12 @@ FocusScope {
             root.browse(WallpaperService.parentOf(root.folder))
     }
 
-    // The page `delta` away, up or down. The two named pages go through the
-    // island, so its name follows; the favourites are this panel's own.
+    // The page `delta` away, up or down.
     function turn(delta: int): void {
         const index = root.shownIndex + delta
         if (index < 0 || index >= root.pages.length)
             return
         root.shown = root.pages[index]
-        if (root.shown !== "favourites")
-            root.panelRequested(root.shown === "palette" ? "palette" : "appearance")
-    }
-
-    // Five daubs, in the board's order: the accent and the four status hues.
-    // The adaptive entry shows the current theme until the wallpaper has been
-    // read.
-    function daubsOf(theme: var): var {
-        const colors = theme.adaptive ? ThemeService.dynamicColors : theme.colors
-        return colors
-            ? [colors.accent, colors.green, colors.yellow, colors.red, colors.blue]
-            : [Theme.accent, Theme.green, Theme.yellow, Theme.red, Theme.blue]
     }
 
     Keys.onLeftPressed: root.strip.step(-1)
@@ -250,7 +218,7 @@ FocusScope {
             root.favour()
         // A character starts a search, on the wallpapers or the favourites.
         // Escape, Tab and the rest carry a control character, not a letter.
-        else if (!root.onPalette && /^[^\x00-\x20\x7f]$/.test(event.text)
+        else if (/^[^\x00-\x20\x7f]$/.test(event.text)
                 && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier))) {
             search.text += event.text
             search.forceActiveFocus()
@@ -330,80 +298,6 @@ FocusScope {
 
                 delegate: WallTile {}
             }
-
-            Carousel {
-                id: palettes
-
-                width: pages.width
-                height: pages.height
-                y: (2 - root.shownIndex) * pages.height
-                opacity: root.onPalette ? 1 : 0
-                current: root.activePalette
-                model: ThemeService.availableThemes
-                tileWidth: root.tileWidth
-                tileHeight: root.tileHeight
-                centreScale: root.centreScale
-                gap: root.gap
-                onActivated: root.apply()
-
-                Behavior on y { NumberAnimation { duration: Theme.durationMorph; easing.type: Theme.easing } }
-                Behavior on opacity { NumberAnimation { duration: Theme.durationMorph; easing.type: Theme.easing } }
-
-                delegate: CarouselTile {
-                    id: card
-
-                    readonly property bool applied: card.modelData.id === ThemeService.activeId
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theme.radiusMedium
-                        color: card.hovered ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window)
-                        border.color: card.centred ? Theme.accent : Theme.borderIn(QsWindow.window)
-                        border.width: card.centred ? 2 : 1
-
-                        Behavior on color { ColorAnimation { duration: Theme.durationFast } }
-                        Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
-
-                        Column {
-                            anchors.centerIn: parent
-                            spacing: 10
-
-                            Row {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                spacing: 6
-
-                                Repeater {
-                                    model: root.daubsOf(card.modelData)
-
-                                    Rectangle {
-                                        required property var modelData
-
-                                        width: root.daub
-                                        height: root.daub
-                                        radius: width / 2
-                                        color: modelData
-                                        border.color: Theme.hairline
-                                        border.width: 1
-
-                                        Behavior on color { ColorAnimation { duration: Theme.paletteTransition } }
-                                    }
-                                }
-                            }
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: Tr.t(card.modelData.name)
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeSmall
-                                font.weight: card.centred ? Font.DemiBold : Font.Normal
-                                color: card.centred ? Theme.text : Theme.textMuted
-                            }
-                        }
-
-                        AppliedMark { visible: card.applied }
-                    }
-                }
-            }
         }
 
         // ── FOOTER ──────────────────────────────────────────────────────────
@@ -415,8 +309,7 @@ FocusScope {
             Text {
                 Layout.fillWidth: true
                 visible: !root.typing
-                text: root.onPalette ? Tr.t(root.centredPalette?.badge ?? "")
-                    : root.onFavourites ? root.labelOf(root.centredFavourite, "")
+                text: root.onFavourites ? root.labelOf(root.centredFavourite, "")
                     : root.labelOf(root.centredWallpaper, root.folder)
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily

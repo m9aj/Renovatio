@@ -2590,9 +2590,7 @@ def build_zen_css(colors):
         "   at the next switch. */",
         "",
         ":root {",
-        # Force the dark branch of light-dark(); in light mode Zen would mix
-        # this ground into white.
-        "  color-scheme: dark !important;",
+        f"  color-scheme: {'light' if luminance(*hex_to_rgb(ground)) > GTK_LIGHT_ABOVE else 'dark'} !important;",
         "",
         "  /* the two the browser derives the rest from */",
         f"  --zen-primary-color: {accent} !important;",
@@ -2763,6 +2761,38 @@ def build_palette(image_path):
         "yellow": "#f9e2af",
         "blue": "#89b4fa",
     }
+
+
+def derive_light_palette(colors):
+    """Derive a light UI palette using the same wallpaper accent."""
+    accent = colors.get("accent", NEUTRAL_ACCENT["hex"])
+    return {
+        "background": mix("#f5f6f8", accent, 0.04),
+        "surface": mix("#eaedf2", accent, 0.06),
+        "surfaceHover": mix("#dfe3ea", accent, 0.08),
+        "border": mix("#cdd3de", accent, 0.10),
+        "text": "#1c1e26",
+        "textMuted": "#5c6375",
+        "accent": accent,
+        "accentHover": mix(accent, "#000000", 0.12),
+        "accentText": colors.get("accentText", "#ffffff"),
+        "red": "#d20f39",
+        "green": "#2b8a3e",
+        "yellow": "#b86e00",
+        "blue": "#1e66f5",
+    }
+
+
+def read_day_night_mode():
+    """Read dayNightMode from Quickshell settings.json ('day' or 'night')."""
+    try:
+        with open(SHELL_SETTINGS_FILE, encoding="utf-8") as handle:
+            data = json.load(handle)
+        if isinstance(data, dict) and data.get("dayNightMode") == "day":
+            return "day"
+    except (OSError, json.JSONDecodeError):
+        pass
+    return "night"
 
 
 def extract_colors(image_path):
@@ -2988,10 +3018,15 @@ PALETTE_WRITERS = (
 )
 
 
-def push_palette(colors):
+DARK_ONLY_TARGETS = {"terminal", "cava", "imv", "micro"}
+
+
+def push_palette(colors, mode=None):
+    resolved_mode = mode if mode in ("day", "night") else read_day_night_mode()
+    app_colors = derive_light_palette(colors) if resolved_mode == "day" else colors
     for target, write in PALETTE_WRITERS:
         if target_enabled(target):
-            write(colors)
+            write(colors if target in DARK_ONLY_TARGETS else app_colors)
 
 
 def main():
@@ -3028,7 +3063,8 @@ def main():
     elif action == "set-theme" and argument:
         set_theme(argument)
     elif action == "push-terminal-palette" and argument:
-        push_palette(json.loads(argument))
+        mode = sys.argv[3] if len(sys.argv) >= 4 else None
+        push_palette(json.loads(argument), mode)
     elif action == "push-terminal-font" and argument:
         if target_enabled("terminal"):
             push_terminal_font(argument)

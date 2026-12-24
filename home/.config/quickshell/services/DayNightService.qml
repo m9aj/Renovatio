@@ -74,17 +74,14 @@ QtObject {
         const target = mode === "day" ? "day" : "night"
         SettingsService.set("dayNightMode", target)
 
-        const themeId = target === "day"
-            ? (SettingsService.dayTheme || "catppuccin_latte")
-            : (SettingsService.nightTheme || "catppuccin_mocha")
         const wall = target === "day"
             ? (SettingsService.dayWallpaper ?? "")
             : (SettingsService.nightWallpaper ?? "")
 
         if (wall !== "" && wall !== WallpaperService.currentWallpaper)
             WallpaperService.apply(wall)
-
-        ThemeService.setTheme(themeId, true)
+        else
+            ThemeService.pushApps()
 
         Quickshell.execDetached([
             "gsettings", "set", "org.gnome.desktop.interface",
@@ -98,17 +95,10 @@ QtObject {
 
     function captureCurrentAs(mode: string): void {
         const target = mode === "day" ? "day" : "night"
-        SettingsService.set(target === "day" ? "dayTheme" : "nightTheme", ThemeService.activeId)
         SettingsService.set(
             target === "day" ? "dayWallpaper" : "nightWallpaper",
             WallpaperService.currentWallpaper ?? ""
         )
-    }
-
-    function themeLabel(themeId: string): string {
-        if (!themeId || themeId === "adaptive")
-            return Tr.t("Adaptive (Wallpaper)")
-        return Palettes.byId(themeId)?.name ?? themeId
     }
 
     function checkSchedule(initial: bool): void {

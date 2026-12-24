@@ -118,6 +118,7 @@ Singleton {
 
     function refresh(): void {
         root.radioQuery.running = true
+        root.refreshVpn()
     }
 
     function toggleWifi(): void {
@@ -196,5 +197,91 @@ Singleton {
     function setWifi(on: bool): void {
         root.radioToggle.command = ["nmcli", "radio", "wifi", on ? "on" : "off"]
         root.radioToggle.running = true
+    }
+
+    // ── VPN ─────────────────────────────────────────────────────────────────
+
+    property var vpns: []
+    property string busyVpn: ""
+    property string lastVpn: ""
+
+    readonly property var activeVpn: root.vpns.find(vpn => vpn.active) ?? null
+    readonly property bool vpnConnected: root.activeVpn !== null
+    readonly property bool vpnAvailable: root.vpns.length > 0
+    readonly property string vpnIcon: root.vpnConnected ? "󰦝" : "󰦞"
+    readonly property string vpnDetail: {
+        if (root.busyVpn !== "")
+            return Tr.t("Working…")
+        if (root.activeVpn)
+            return root.activeVpn.name
+        return root.vpnAvailable ? Tr.t("Off") : Tr.t("Not configured")
+    }
+
+    readonly property int vpnPanelWidth: 440
+    readonly property int vpnPanelHeight: 2 * Theme.panelPadding + Theme.detailHeader
+        + Theme.detailSection(Math.max(1, root.vpns.length))
+
+    readonly property Process vpnListProcess: Process {
+        command: [root.script, "vpn-list"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!text || text.trim() === "")
+                    return
+                try {
+                    const parsed = JSON.parse(text)
+                    root.vpns = parsed
+                    const active = parsed.find(vpn => vpn.active)
+                    if (active)
+                        root.lastVpn = active.name
+                } catch (error) {
+                    console.warn("Cannot parse the VPN list:", error)
+                }
+            }
+        }
+    }
+
+    readonly property Process vpnToggleProcess: Process {
+        onExited: {
+            root.busyVpn = ""
+            root.refreshVpn()
+        }
+    }
+
+    function refreshVpn(): void {
+        if (!root.vpnListProcess.running)
+            root.vpnListProcess.running = true
+    }
+
+    function connectVpn(name: string): void {
+        if (root.busyVpn !== "")
+            return
+        root.busyVpn = name
+        root.lastVpn = name
+        root.vpnToggleProcess.command = [root.script, "vpn-up", name]
+        root.vpnToggleProcess.running = true
+    }
+
+    function disconnectVpn(name: string): void {
+        if (root.busyVpn !== "")
+            return
+        root.busyVpn = name
+        root.vpnToggleProcess.command = [root.script, "vpn-down", name]
+        root.vpnToggleProcess.running = true
+    }
+
+    function toggleVpn(): void {
+        if (root.busyVpn !== "")
+            return
+        if (root.activeVpn) {
+            root.disconnectVpn(root.activeVpn.name)
+            return
+        }
+        if (root.vpns.length === 0)
+            return
+        const target = root.lastVpn !== "" && root.vpns.some(vpn => vpn.name === root.lastVpn)
+            ? root.lastVpn
+            : root.vpns[0].name
+        root.connectVpn(target)
     }
 }
