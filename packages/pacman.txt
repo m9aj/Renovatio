@@ -17,6 +17,7 @@
 
 hyprland                     # the compositor and hyprctl
 quickshell                   # the shell: the bar, the island, the lock, notifications
+qt6-multimedia               # QtMultimedia QML module used by AppearancePanel
 awww                         # the wallpaper
 imagemagick                  # the palette board
 python                       # every backend in scripts/
