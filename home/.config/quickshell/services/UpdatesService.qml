@@ -28,13 +28,34 @@ Singleton {
 
     property int watchers: 0
     property bool available: false
-    property bool checking: false
+    property bool _checkingPackages: false
+    readonly property bool checking: root._checkingPackages || VersionService.checking
 
-    property int count: 0
-    property var packages: []
-    // `{ name, from, to, source }`, source "repo" or "aur". `packages` holds
-    // only the first few names, for the module's single line.
-    property var updates: []
+    property var packageUpdates: []
+    readonly property bool hasPackageUpdates: root.packageUpdates.length > 0
+    readonly property bool renovatioAvailable: VersionService.available
+        && VersionService.repo !== ""
+        && VersionService.behind > 0
+        && VersionService.ahead === 0
+    // `{ name, from, to, source }`, source "repo", "aur", or "git". `packages`
+    // holds only the first few names, for the module's single line.
+    readonly property var updates: {
+        const list = root.packageUpdates.slice()
+        if (root.renovatioAvailable) {
+            list.push({
+                name: "renovatio",
+                from: VersionService.version,
+                to: VersionService.target !== "" ? VersionService.target : VersionService.checkoutBranch,
+                source: "git",
+                description: VersionService.behind === 1
+                    ? Tr.t("1 commit waiting upstream")
+                    : Tr.t("%1 commits waiting upstream").arg(VersionService.behind)
+            })
+        }
+        return list
+    }
+    readonly property int count: root.updates.length
+    readonly property var packages: root.updates.slice(0, 15).map(row => row.name)
     // Whether the AUR answered; offline the count covers the repositories only.
     property bool aur: false
     property string tool: ""
@@ -72,9 +93,10 @@ Singleton {
     }
 
     function refresh(): void {
-        if (root.checking)
+        VersionService.check()
+        if (root._checkingPackages)
             return
-        root.checking = true
+        root._checkingPackages = true
         root.query.running = true
     }
 
@@ -87,7 +109,7 @@ Singleton {
 
     readonly property Process query: Process {
         command: [Quickshell.shellPath("scripts/updates.py")]
-        onExited: root.checking = false
+        onExited: root._checkingPackages = false
         stdout: StdioCollector {
             // Per stream, never per chunk: JSON.parse on half a document
             // throws, and the collector fires as the pipe fills.
@@ -102,9 +124,7 @@ Singleton {
                 root.available = report.available === true
                 if (!root.available)
                     return
-                root.count = report.count ?? 0
-                root.packages = report.packages ?? []
-                root.updates = report.updates ?? []
+                root.packageUpdates = report.updates ?? []
                 root.aur = report.aur === true
                 root.tool = report.tool ?? ""
                 root.checkedAt = Date.now()

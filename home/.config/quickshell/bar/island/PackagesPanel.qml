@@ -193,6 +193,7 @@ ColumnLayout {
 
                 readonly property bool selected: ListView.view.currentIndex === row.index
                 readonly property bool aur: row.modelData.source === "aur"
+                readonly property bool git: row.modelData.source === "git"
                 readonly property bool update: root.view === "updates"
                 readonly property bool isInstalled: row.modelData.installed === true
                 readonly property bool hovered: rowHover.hovered
@@ -271,14 +272,14 @@ ColumnLayout {
                             // before installing.
                             Text {
                                 readonly property string label: row.aur ? "AUR"
-                                    : (root.view === "find" ? row.modelData.source : "")
+                                    : (row.git ? "GIT" : (root.view === "find" ? row.modelData.source : ""))
                                 visible: label !== ""
                                 text: label
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
                                 font.weight: Font.DemiBold
                                 font.letterSpacing: 0.4
-                                color: row.aur ? Theme.accent : Theme.textMuted
+                                color: row.aur || row.git ? Theme.accent : Theme.textMuted
                             }
 
                             Text {
@@ -410,12 +411,15 @@ ColumnLayout {
             elide: Text.ElideRight
             text: {
                 if (root.view === "updates") {
+                    const repo = UpdatesService.updates.filter(row => row.source === "repo").length
                     const aur = UpdatesService.updates.filter(row => row.source === "aur").length
                     // The fallback reads the last-synced database, so zero
                     // from it does not mean up to date.
                     const parts = [Tr.t(UpdatesService.tool === "pacman" ? "%1 from the repositories as of the last sync"
-                        : "%1 from the repositories").arg(UpdatesService.count - aur)]
+                        : "%1 from the repositories").arg(repo)]
                     parts.push(UpdatesService.aur ? Tr.t("%1 from the AUR").arg(aur) : Tr.t("the AUR did not answer"))
+                    if (UpdatesService.renovatioAvailable)
+                        parts.push(Tr.t("renovatio update waiting"))
                     if (UpdatesService.checking)
                         parts.push(Tr.t("checking…"))
                     else if (UpdatesService.age !== "")

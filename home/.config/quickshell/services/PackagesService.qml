@@ -216,9 +216,27 @@ Singleton {
     }
 
     function upgrade(): void {
-        root.open(root.helper !== ""
-            ? [root.helper, "-Syu"]
-            : ["sudo", "pacman", "-Syu"])
+        const doPkg = UpdatesService.hasPackageUpdates
+        const doRenovatio = UpdatesService.renovatioAvailable && VersionService.repo !== ""
+        if (!doPkg && !doRenovatio)
+            return
+        if (doRenovatio) {
+            // Detached, never a child Process: `setup update` reloads this shell,
+            // which would terminate a child terminal halfway through.
+            Quickshell.execDetached(["kitty", "--class", "renovatio-update",
+                                     "--title", doPkg ? "Update everything" : "renovatio update",
+                                     "sh", "-c", root.upgradeScript, "sh",
+                                     doPkg ? "1" : "0", root.helper, VersionService.repo])
+            return
+        }
+        if (root.terminal.running)
+            return
+        const title = (root.helper !== "" ? `${root.helper} -Syu` : "sudo pacman -Syu") + " && paccache -rk1"
+        root.terminal.command = ["kitty", "--class", "renovatio-packages",
+                                 "--title", title,
+                                 "sh", "-c", root.upgradeScript, "sh",
+                                 "1", root.helper, ""]
+        root.terminal.running = true
     }
 
     // AUR packages need a helper.
@@ -230,6 +248,25 @@ Singleton {
     // script. The --class matches a floating window rule, and the script
     // keeps the window open with the exit status until Enter.
     readonly property string holdScript: "\"$@\"; status=$?; printf '\\n'; "
+        + "if [ $status -eq 0 ]; then printf '  Done. '; "
+        + "else printf '  Stopped, with status %s. ' \"$status\"; fi; "
+        + "printf 'Enter closes this window.'; read -r _"
+
+    readonly property string upgradeScript:
+        "do_pkg=$1; helper=$2; repo=$3; status=0; "
+        + "if [ \"$do_pkg\" = \"1\" ]; then "
+        + "  if [ -n \"$helper\" ]; then \"$helper\" -Syu; else sudo pacman -Syu; fi; "
+        + "  status=$?; "
+        + "  if [ $status -eq 0 ] && command -v paccache >/dev/null 2>&1; then "
+        + "    printf '\\n==> Cleaning package cache (paccache -rk1)...\\n'; "
+        + "    sudo paccache -rk1; status=$?; "
+        + "  fi; "
+        + "fi; "
+        + "if [ $status -eq 0 ] && [ -n \"$repo\" ]; then "
+        + "  printf '\\n==> Updating renovatio...\\n'; "
+        + "  \"$repo/setup\" update; status=$?; "
+        + "fi; "
+        + "printf '\\n'; "
         + "if [ $status -eq 0 ]; then printf '  Done. '; "
         + "else printf '  Stopped, with status %s. ' \"$status\"; fi; "
         + "printf 'Enter closes this window.'; read -r _"
