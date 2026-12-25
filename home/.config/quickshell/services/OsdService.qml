@@ -128,9 +128,11 @@ Singleton {
     readonly property Connections battery: Connections {
         target: BatteryService
         enabled: root.armed
-        function onChargingChanged(): void {
+        function onOnBatteryChanged(): void {
             root.requested(BatteryService.icon,
-                           BatteryService.charging ? Tr.t("Charging") : Tr.t("On Battery"),
+                           BatteryService.onBattery
+                               ? Tr.t("On Battery")
+                               : (BatteryService.full ? Tr.t("Fully Charged") : Tr.t("Charging")),
                            BatteryService.percent / 100)
         }
     }
