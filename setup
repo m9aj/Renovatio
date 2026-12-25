@@ -1125,7 +1125,16 @@ verb_update() {
     if [[ -n $(git -C "$REPO" ls-files --unmerged 2>/dev/null) ]]; then
         fail 'the pull left conflicts in the repository — your edits are in the stash. Resolve them, then run update again'
     fi
-    if [[ $(version) != "$before" ]]; then say "version  $before → $(version)"; fi
+    local after installed_ver installed_tree current_tree
+    after=$(version)
+    if [[ $after != "$before" ]]; then say "version  $before → $after"; fi
+    installed_ver=$(sed -n '1p' "$STATE/version" 2>/dev/null || true)
+    installed_tree=$(sed -n '4p' "$STATE/version" 2>/dev/null || true)
+    current_tree=$(synced_tree)
+    if (( ! ${FORCE:-0} )) && [[ $after == "$before" && $installed_ver == "$after" && -n $installed_tree && $installed_tree == "$current_tree" ]]; then
+        say "already up to date ($after)"
+        return 0
+    fi
     # The pull may have changed this script, so the install runs from the
     # new copy, with the same options.
     local -a args=()
