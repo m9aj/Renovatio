@@ -82,7 +82,7 @@ Item {
         { id: "modules", category: "shell", icon: "󰆧", label: Tr.t("Modules"),
           blurb: Tr.t("Shared settings for bar, desktop, and panel modules."),
           tabs: [],
-          keywords: "modules weather location place city lyrics lrclib song music media card cover shape round circle calendar events google outlook icloud ics ical link agenda khal caldav radicale vdirsyncer tududi tasks todo board world clock timezone cities",
+          keywords: "modules weather location place city lyrics lrclib song music media card cover shape round circle calendar events google outlook icloud ics ical link agenda khal caldav radicale vdirsyncer taskmaster tasks todo board world clock timezone cities",
           page: modulesPage },
 
         { id: "appearance", category: "desk", icon: "󰏘", label: Tr.t("Appearance"),

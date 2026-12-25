@@ -27,13 +27,12 @@ Singleton {
     readonly property bool ready: true
     signal windowRequested()
 
-    readonly property string tududiScript: Quickshell.shellPath("scripts/tududi.py")
-    property bool tududiAvailable: false
-    property bool tududiConfigured: false
-    property string tududiUrl: ""
-    property bool tududiHasToken: false
-    property bool tududiBusy: false
-    property string tududiError: ""
+    readonly property string taskmasterScript: Quickshell.shellPath("scripts/taskmaster.py")
+    property bool taskmasterAvailable: false
+    property bool taskmasterConfigured: false
+    property string taskmasterUrl: ""
+    property bool taskmasterBusy: false
+    property string taskmasterError: ""
 
     // ── STATES ──────────────────────────────────────────────────────────────
     //
@@ -377,8 +376,8 @@ Singleton {
         }
         root.write(root.tasks.concat([entry]))
         root.added(key)
-        if (root.tududiConfigured && line !== "")
-            root.enqueueTududi("create", key, entry)
+        if (root.taskmasterConfigured && line !== "")
+            root.enqueueTaskMaster("create", key, entry)
         return key
     }
 
@@ -398,10 +397,10 @@ Singleton {
         const nextTasks = root.tasks.map(task =>
             task.key === key ? Object.assign({}, task, changes) : task)
         root.write(nextTasks)
-        if (root.tududiConfigured) {
+        if (root.taskmasterConfigured) {
             const updated = nextTasks.find(task => task.key === key)
             if (updated && (updated.text ?? "").trim() !== "")
-                root.scheduleTududiEdit(updated)
+                root.scheduleTaskMasterEdit(updated)
         }
     }
 
@@ -439,10 +438,10 @@ Singleton {
             return next
         })
         root.write(nextTasks)
-        if (root.tududiConfigured && stateChanged && key.startsWith("tududi-")) {
+        if (root.taskmasterConfigured && stateChanged && key.startsWith("taskmaster-")) {
             const updated = nextTasks.find(other => other.key === key)
             if (updated)
-                root.enqueueTududi("update", key, { state: updated.state })
+                root.enqueueTaskMaster("update", key, { state: updated.state })
         }
     }
 
@@ -466,8 +465,8 @@ Singleton {
         root.write(root.tasks.filter(task => task.key !== key))
         if (root.opened === key)
             root.opened = ""
-        if (root.tududiConfigured && key.startsWith("tududi-"))
-            root.enqueueTududi("delete", key, {})
+        if (root.taskmasterConfigured && key.startsWith("taskmaster-"))
+            root.enqueueTaskMaster("delete", key, {})
     }
 
     // ── PANEL ───────────────────────────────────────────────────────────────
@@ -522,26 +521,25 @@ Singleton {
         }
     }
 
-    // ── TUDUDI SYNC ─────────────────────────────────────────────────────────
+    // ── TASKMASTER SYNC ─────────────────────────────────────────────────────────
 
-    function applyTududiStatus(status: var): void {
+    function applyTaskMasterStatus(status: var): void {
         if (!status)
             return
-        root.tududiAvailable = status.available === true
-        root.tududiConfigured = status.configured === true
-        root.tududiUrl = status.url ?? ""
-        root.tududiHasToken = status.hasToken === true
+        root.taskmasterAvailable = status.available === true
+        root.taskmasterConfigured = status.configured === true
+        root.taskmasterUrl = status.url ?? ""
         if (typeof status.error === "string" && status.error !== "")
-            root.tududiError = status.error
+            root.taskmasterError = status.error
     }
 
-    function mergeTududiTasks(remoteTasks: var): void {
+    function mergeTaskMasterTasks(remoteTasks: var): void {
         if (!Array.isArray(remoteTasks))
             return
         const existingByKey = {}
         const localOnly = []
         for (const task of root.tasks) {
-            if (task.key && task.key.startsWith("tududi-"))
+            if (task.key && task.key.startsWith("taskmaster-"))
                 existingByKey[task.key] = task
             else
                 localOnly.push(task)
@@ -555,52 +553,52 @@ Singleton {
         root.write(localOnly.concat(mergedRemote))
     }
 
-    function refreshTududi(): void {
-        if (!root.tududiStatusProcess.running)
-            root.tududiStatusProcess.running = true
+    function refreshTaskMaster(): void {
+        if (!root.taskmasterStatusProcess.running)
+            root.taskmasterStatusProcess.running = true
     }
 
-    function configureTududi(url: string, token: string): void {
-        if (root.tududiBusy)
+    function configureTaskMaster(url: string): void {
+        if (root.taskmasterBusy)
             return
-        root.tududiBusy = true
-        root.tududiError = ""
-        root.tududiActionProcess.action = "configure"
-        root.tududiActionProcess.environment = token ? ({ TUDUDI_TOKEN: token }) : ({})
-        root.tududiActionProcess.command = [root.tududiScript, "configure", url]
-        root.tududiActionProcess.running = true
+        root.taskmasterBusy = true
+        root.taskmasterError = ""
+        root.taskmasterActionProcess.action = "configure"
+        root.taskmasterActionProcess.environment = ({})
+        root.taskmasterActionProcess.command = [root.taskmasterScript, "configure", url]
+        root.taskmasterActionProcess.running = true
     }
 
-    function syncTududi(): void {
-        if (root.tududiBusy || !root.tududiConfigured)
+    function syncTaskMaster(): void {
+        if (root.taskmasterBusy || !root.taskmasterConfigured)
             return
-        root.tududiBusy = true
-        root.tududiError = ""
-        root.tududiActionProcess.action = "fetch"
-        root.tududiActionProcess.environment = ({})
-        root.tududiActionProcess.command = [root.tududiScript, "fetch"]
-        root.tududiActionProcess.running = true
+        root.taskmasterBusy = true
+        root.taskmasterError = ""
+        root.taskmasterActionProcess.action = "fetch"
+        root.taskmasterActionProcess.environment = ({})
+        root.taskmasterActionProcess.command = [root.taskmasterScript, "fetch"]
+        root.taskmasterActionProcess.running = true
     }
 
-    function removeTududi(): void {
-        if (root.tududiBusy)
+    function removeTaskMaster(): void {
+        if (root.taskmasterBusy)
             return
-        root.tududiBusy = true
-        root.tududiError = ""
-        root.tududiActionProcess.action = "remove"
-        root.tududiActionProcess.environment = ({})
-        root.tududiActionProcess.command = [root.tududiScript, "remove"]
-        root.tududiActionProcess.running = true
+        root.taskmasterBusy = true
+        root.taskmasterError = ""
+        root.taskmasterActionProcess.action = "remove"
+        root.taskmasterActionProcess.environment = ({})
+        root.taskmasterActionProcess.command = [root.taskmasterScript, "remove"]
+        root.taskmasterActionProcess.running = true
     }
 
     property var pendingEdits: ({})
     property var pushQueue: []
     property var activePush: null
 
-    function scheduleTududiEdit(task: var): void {
+    function scheduleTaskMasterEdit(task: var): void {
         const key = task.key
         root.pendingEdits[key] = {
-            op: key.startsWith("tududi-") ? "update" : "create",
+            op: key.startsWith("taskmaster-") ? "update" : "create",
             key: key,
             payload: {
                 text: task.text ?? "",
@@ -619,43 +617,43 @@ Singleton {
             for (const key of keys) {
                 const item = root.pendingEdits[key]
                 delete root.pendingEdits[key]
-                root.enqueueTududi(item.op, item.key, item.payload)
+                root.enqueueTaskMaster(item.op, item.key, item.payload)
             }
         }
     }
 
-    function enqueueTududi(op: string, key: string, payload: var): void {
+    function enqueueTaskMaster(op: string, key: string, payload: var): void {
         root.pushQueue = root.pushQueue.concat([{ op: op, key: key, payload: payload }])
-        root.pumpTududiQueue()
+        root.pumpTaskMasterQueue()
     }
 
-    function pumpTududiQueue(): void {
-        if (root.tududiPushProcess.running || root.pushQueue.length === 0)
+    function pumpTaskMasterQueue(): void {
+        if (root.taskmasterPushProcess.running || root.pushQueue.length === 0)
             return
         const next = root.pushQueue[0]
         root.pushQueue = root.pushQueue.slice(1)
         root.activePush = next
         if (next.op === "create") {
-            root.tududiPushProcess.environment = ({ TUDUDI_PAYLOAD: JSON.stringify(next.payload) })
-            root.tududiPushProcess.command = [root.tududiScript, "create"]
+            root.taskmasterPushProcess.environment = ({ TASKMASTER_PAYLOAD: JSON.stringify(next.payload) })
+            root.taskmasterPushProcess.command = [root.taskmasterScript, "create"]
         } else if (next.op === "update") {
-            const uid = next.key.replace(/^tududi-/, "")
-            root.tududiPushProcess.environment = ({ TUDUDI_PAYLOAD: JSON.stringify(next.payload) })
-            root.tududiPushProcess.command = [root.tududiScript, "update", uid]
+            const uid = next.key.replace(/^taskmaster-/, "")
+            root.taskmasterPushProcess.environment = ({ TASKMASTER_PAYLOAD: JSON.stringify(next.payload) })
+            root.taskmasterPushProcess.command = [root.taskmasterScript, "update", uid]
         } else if (next.op === "delete") {
-            const uid = next.key.replace(/^tududi-/, "")
-            root.tududiPushProcess.environment = ({})
-            root.tududiPushProcess.command = [root.tududiScript, "delete", uid]
+            const uid = next.key.replace(/^taskmaster-/, "")
+            root.taskmasterPushProcess.environment = ({})
+            root.taskmasterPushProcess.command = [root.taskmasterScript, "delete", uid]
         } else {
             root.activePush = null
-            root.pumpTududiQueue()
+            root.pumpTaskMasterQueue()
             return
         }
-        root.tududiPushProcess.running = true
+        root.taskmasterPushProcess.running = true
     }
 
-    readonly property Process tududiStatusProcess: Process {
-        command: [root.tududiScript, "status"]
+    readonly property Process taskmasterStatusProcess: Process {
+        command: [root.taskmasterScript, "status"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
@@ -665,18 +663,18 @@ Singleton {
                 } catch (error) {
                     return
                 }
-                root.applyTududiStatus(status)
-                if (root.tududiConfigured)
-                    root.syncTududi()
+                root.applyTaskMasterStatus(status)
+                if (root.taskmasterConfigured)
+                    root.syncTaskMaster()
             }
         }
     }
 
-    readonly property Process tududiActionProcess: Process {
+    readonly property Process taskmasterActionProcess: Process {
         property string action: ""
         onExited: {
-            root.tududiBusy = false
-            root.tududiActionProcess.environment = ({})
+            root.taskmasterBusy = false
+            root.taskmasterActionProcess.environment = ({})
         }
         stdout: StdioCollector {
             onStreamFinished: {
@@ -684,23 +682,23 @@ Singleton {
                 try {
                     answer = JSON.parse(text)
                 } catch (error) {
-                    root.tududiError = Tr.t("Invalid response from Tududi helper")
+                    root.taskmasterError = Tr.t("Invalid response from TaskMaster helper")
                     return
                 }
-                root.tududiError = answer.ok ? "" : (answer.error ?? Tr.t("Tududi action failed"))
+                root.taskmasterError = answer.ok ? "" : (answer.error ?? Tr.t("TaskMaster action failed"))
                 if (answer.status)
-                    root.applyTududiStatus(answer.status)
+                    root.applyTaskMasterStatus(answer.status)
                 if (answer.ok && Array.isArray(answer.tasks))
-                    root.mergeTududiTasks(answer.tasks)
+                    root.mergeTaskMasterTasks(answer.tasks)
             }
         }
     }
 
-    readonly property Process tududiPushProcess: Process {
+    readonly property Process taskmasterPushProcess: Process {
         onExited: {
-            root.tududiPushProcess.environment = ({})
+            root.taskmasterPushProcess.environment = ({})
             root.activePush = null
-            root.pumpTududiQueue()
+            root.pumpTaskMasterQueue()
         }
         stdout: StdioCollector {
             onStreamFinished: {
@@ -711,10 +709,10 @@ Singleton {
                     return
                 }
                 if (!answer.ok) {
-                    root.tududiError = answer.error ?? Tr.t("Failed to sync task to Tududi")
+                    root.taskmasterError = answer.error ?? Tr.t("Failed to sync task to TaskMaster")
                     return
                 }
-                root.tududiError = ""
+                root.taskmasterError = ""
                 const push = root.activePush
                 if (push && push.op === "create" && answer.task && answer.task.key) {
                     const remote = answer.task
@@ -730,10 +728,10 @@ Singleton {
         }
     }
 
-    readonly property Timer tududiPoll: Timer {
+    readonly property Timer taskmasterPoll: Timer {
         interval: 5 * 60 * 1000
         repeat: true
-        running: root.tududiConfigured
-        onTriggered: root.syncTududi()
+        running: root.taskmasterConfigured
+        onTriggered: root.syncTaskMaster()
     }
 }

@@ -184,7 +184,7 @@ SettingsSection {
                     id: caldavUrl
 
                     Layout.fillWidth: true
-                    placeholder: Tr.t("https://cal.example.com/caldav/")
+                    placeholder: Tr.t("http://media.remote:5232")
                     text: AgendaService.caldavUrl
                 }
 
@@ -239,23 +239,21 @@ SettingsSection {
     }
 
     SettingGroup {
-        title: Tr.t("Tasks (Tududi)")
-        note: Tr.t("Two-way sync between the Task Board, Calendar due dates, and a Tududi server.")
-        hint: Tr.t("Generate an API key in Tududi › Settings › API Keys. The key is stored in the system keyring and synced every 5 minutes.")
+        title: Tr.t("Tasks (TaskMaster)")
+        note: Tr.t("Two-way sync between the Task Board, Calendar due dates, and your TaskMaster server.")
+        hint: Tr.t("Connect with your TaskMaster URL (e.g. over Tailscale). Synced every 5 minutes.")
 
         SettingRow {
-            label: Tr.t("Tududi")
-            reading: !TasksService.tududiAvailable
-                ? Tr.t("Not available · install libsecret")
-                : TasksService.tududiBusy ? Tr.t("Syncing…")
-                : TasksService.tududiError !== "" ? `${Tr.t("Failed")} · ${TasksService.tududiError}`
-                : TasksService.tududiConfigured
-                    ? Tr.t("Connected · %1").arg(TasksService.tududiUrl)
+            label: Tr.t("TaskMaster")
+            reading: TasksService.taskmasterBusy ? Tr.t("Syncing…")
+                : TasksService.taskmasterError !== "" ? `${Tr.t("Failed")} · ${TasksService.taskmasterError}`
+                : TasksService.taskmasterConfigured
+                    ? Tr.t("Connected · %1").arg(TasksService.taskmasterUrl)
                 : Tr.t("Not connected")
-            alarm: TasksService.tududiError !== ""
+            alarm: TasksService.taskmasterError !== ""
 
             RowLayout {
-                visible: TasksService.tududiAvailable && TasksService.tududiConfigured
+                visible: TasksService.taskmasterConfigured
                 spacing: 6
 
                 IconButton {
@@ -263,8 +261,8 @@ SettingsSection {
                     iconSize: 14
                     implicitWidth: 30
                     implicitHeight: 28
-                    enabled: !TasksService.tududiBusy
-                    onClicked: TasksService.syncTududi()
+                    enabled: !TasksService.taskmasterBusy
+                    onClicked: TasksService.syncTaskMaster()
                 }
 
                 IconButton {
@@ -272,66 +270,41 @@ SettingsSection {
                     iconSize: 14
                     implicitWidth: 30
                     implicitHeight: 28
-                    enabled: !TasksService.tududiBusy
-                    onClicked: {
-                        TasksService.removeTududi()
-                        tududiToken.text = ""
-                    }
+                    enabled: !TasksService.taskmasterBusy
+                    onClicked: TasksService.removeTaskMaster()
                 }
             }
         }
 
         SettingBlock {
-            visible: TasksService.tududiAvailable
-
-            ColumnLayout {
+            RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
 
                 LinkField {
-                    id: tududiUrl
+                    id: taskmasterUrl
 
                     Layout.fillWidth: true
-                    placeholder: Tr.t("https://tududi.example.com")
-                    text: TasksService.tududiUrl
+                    placeholder: Tr.t("http://media.remote:8010")
+                    text: TasksService.taskmasterUrl
+                    onAccepted: taskmasterSave.save()
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 8
+                PillButton {
+                    id: taskmasterSave
 
-                    LinkField {
-                        id: tududiToken
-
-                        Layout.fillWidth: true
-                        secret: true
-                        placeholder: TasksService.tududiHasToken
-                            ? Tr.t("API key (saved)")
-                            : Tr.t("API key")
-                        onAccepted: tududiSave.save()
+                    function save(): void {
+                        const url = taskmasterUrl.text.trim()
+                        if (!/^https?:\/\//.test(url))
+                            return
+                        TasksService.configureTaskMaster(url)
                     }
 
-                    PillButton {
-                        id: tududiSave
-
-                        function save(): void {
-                            const url = tududiUrl.text.trim()
-                            const token = tududiToken.text.trim()
-                            if (!/^https?:\/\//.test(url))
-                                return
-                            if (token === "" && !TasksService.tududiHasToken)
-                                return
-                            TasksService.configureTududi(url, token)
-                            tududiToken.text = ""
-                        }
-
-                        text: TasksService.tududiConfigured ? Tr.t("Update") : Tr.t("Connect")
-                        icon: "󰄬"
-                        enabled: !TasksService.tududiBusy
-                            && /^https?:\/\//.test(tududiUrl.text.trim())
-                            && (tududiToken.text.trim() !== "" || TasksService.tududiHasToken)
-                        onClicked: tududiSave.save()
-                    }
+                    text: TasksService.taskmasterConfigured ? Tr.t("Update") : Tr.t("Connect")
+                    icon: "󰄬"
+                    enabled: !TasksService.taskmasterBusy
+                        && /^https?:\/\//.test(taskmasterUrl.text.trim())
+                    onClicked: taskmasterSave.save()
                 }
             }
         }
